@@ -95,6 +95,13 @@ The macOS build creates `dist/Sonora.app` and `dist/Sonora-macOS-arm64.zip` with
 
 For a UI preview without model access, run `npm run build:ui` followed by `.venv/bin/python -m scripts.package_app --preview`. The preview in `dist/preview/` uses system voices.
 
+## Release builds
+
+The [Release workflow](https://github.com/giarld/sonora/actions/workflows/release.yml) builds only macOS on Apple silicon (arm64) and Windows x64. Set the repository Actions secret `HF_TOKEN` to a read token with access to [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1). Only the model download step receives the token.
+
+- **Verify a build** · Choose **Run workflow** on `master`. Both jobs check the model, run the tests, build a ZIP and test the extracted app offline. The checks cover the CLI launcher, speech synthesis, cloning and audio editing. Manual runs leave no downloadable package and create no release.
+- **Prepare a draft** · Push a tag of the form `vX.Y.Z` matching both `package.json` and `studio.VERSION`. After both builds pass, the workflow attaches `Sonora-macOS-arm64.zip`, `Sonora-Windows-x64.zip` and `SHA256SUMS.txt` to a draft GitHub Release. Publishing is a separate manual step.
+
 ## Repository layout
 
 | Directory | Contents |

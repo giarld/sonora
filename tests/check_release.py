@@ -1,10 +1,12 @@
-"""Smoke test an extracted Mac app with no user login or pre-existing data."""
+"""Check a native release after extraction, with fresh user data and offline inference."""
 
 import json
+import os
 import plistlib
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,17 +14,27 @@ import numpy as np
 import soundfile as sf
 
 
-def install_command(app, temp, env, version):
-    # Exercise the same installer as Settings against the extracted binary, never the user's profile.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+def check_mac(app, temp, env, version):
     from studio import install
+
+    executable = app / "Contents/MacOS/Sonora"
+    assert subprocess.check_output(["lipo", "-archs", executable]).strip() == b"arm64"
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    assert info["CFBundleShortVersionString"] == version
+    assert info.get("NSMicrophoneUsageDescription")
+    assert set(info["CFBundleLocalizations"]) == {"en", "zh-Hans"}
+    for language in info["CFBundleLocalizations"]:
+        strings = app / f"Contents/Resources/{language}.lproj/InfoPlist.strings"
+        subprocess.run(["plutil", "-lint", strings], check=True)
+    assert any((app / "Contents/Frameworks/AVFoundation").glob("_AVFoundation*.so"))
 
     launcher = temp / ".local/bin/sonora"
     profile = temp / ".zshrc"
     with (
         patch.object(install, "LAUNCHER", launcher),
         patch.object(install, "PROFILE", profile),
-        patch.object(sys, "executable", str(app / "Contents/MacOS/Sonora")),
+        patch.object(sys, "executable", str(executable)),
         patch.object(sys, "frozen", True, create=True),
     ):
         assert install.install_cli()["installed"] and not profile.exists()
@@ -38,11 +50,59 @@ def install_command(app, temp, env, version):
     return launcher
 
 
-def check(app, temp):
-    env = {"HOME": str(temp), "PATH": "/usr/bin:/bin", "HF_HUB_OFFLINE": "1", "SONORA_HOME": str(temp)}
-    subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
-    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-    binary = install_command(app, temp, env, info["CFBundleShortVersionString"])
+def check_windows(app, temp, env, version):
+    from studio import install
+
+    executable = app / "Sonora.exe"
+    internal = app / "_internal"
+    stub = internal / "build/sonora-launcher.exe"
+    for path in (executable, stub, internal / "neutts/neutts.dll"):
+        with path.open("rb") as file:
+            file.seek(0x3C)
+            file.seek(int.from_bytes(file.read(4), "little"))
+            assert file.read(6) == b"PE\0\0\x64\x86", f"Expected x64 PE file: {path.name}"
+    assert (internal / "webview/lib/Microsoft.Web.WebView2.Core.dll").is_file()
+    assert subprocess.check_output([executable, "--version"], env=env).decode().strip() == version
+    launcher = temp / "CLI test/bin/sonora.exe"
+    with (
+        patch.object(install, "LAUNCHER", launcher),
+        patch.object(install, "WINDOWS_STUB", stub),
+        patch.object(sys, "executable", str(executable)),
+        patch.object(sys, "frozen", True, create=True),
+    ):
+        assert install.install_cli()["installed"]
+        assert subprocess.check_output([launcher, "--version"], env=env).decode().strip() == version
+    print("Windows x64 app and CLI launcher OK", version)
+    return launcher
+
+
+def check(archive, temp):
+    from scripts.bundle_model import verify
+    from studio import MAC, VERSION, WINDOWS
+
+    env = {"HOME": str(temp), "HF_HUB_OFFLINE": "1", "SONORA_HOME": str(temp)}
+    if MAC:
+        env["PATH"] = "/usr/bin:/bin"
+        subprocess.run(["ditto", "-x", "-k", archive, temp], check=True)
+        app = temp / "Sonora.app"
+        binary = check_mac(app, temp, env, VERSION)
+        resources = app / "Contents/Resources"
+    elif WINDOWS:
+        for name in ("SystemRoot", "WINDIR", "TEMP", "TMP", "ComSpec", "PATH", "PATHEXT"):
+            if name in os.environ:
+                env[name] = os.environ[name]
+        env.update(USERPROFILE=str(temp), LOCALAPPDATA=str(temp), APPDATA=str(temp))
+        with zipfile.ZipFile(archive) as bundle:
+            bundle.extractall(temp)
+        app = temp / "Sonora"
+        binary = check_windows(app, temp, env, VERSION)
+        resources = app / "_internal"
+    else:
+        raise SystemExit("Run on Apple silicon macOS or Windows x64.")
+
+    verify(resources / "build/models/neutts-mini-1")
+    assert (resources / "build/assets/index.html").is_file()
+    assert (resources / "skills/sonora-tts/SKILL.md").is_file()
 
     def cli(*args):
         result = subprocess.check_output([binary, *args], cwd=temp, env=env)
@@ -56,15 +116,9 @@ def check(app, temp):
         print(name, result["seconds"], "seconds")
         return path
 
-    assert info.get("NSMicrophoneUsageDescription")
-    assert set(info["CFBundleLocalizations"]) == {"en", "zh-Hans"}
-    for language in info["CFBundleLocalizations"]:
-        strings = app / f"Contents/Resources/{language}.lproj/InfoPlist.strings"
-        subprocess.run(["plutil", "-lint", strings], check=True)
     for preference, expected in (("en", "Local speech studio"), ("zh", "本地语音工作室")):
         (temp / "interface.json").write_text(json.dumps({"preference": preference}))
-        assert expected in subprocess.check_output([binary, "--help"], env=env, text=True)
-    assert any((app / "Contents/Frameworks/AVFoundation").glob("_AVFoundation*.so"))
+        assert expected in subprocess.check_output([binary, "--help"], env=env, encoding="utf-8")
     state = cli("status")
     assert all(state[k] for k in ("ready", "encoder", "japanese"))
     assert sum(v["kind"] == "mini" for v in cli("voices")) == 20
@@ -81,13 +135,12 @@ def check(app, temp):
     assert result["seconds"] == 0.6 and sf.info(result["output"]).frames == 14400
     assert not list(app.rglob("*.neutts-*"))
     assert not list(app.rglob("token"))
-    subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
-    print("Offline synthesis, cloning, persistence, editing and signature OK")
+    if MAC:
+        subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+    print("Offline synthesis, cloning, persistence and editing OK")
 
 
 if __name__ == "__main__":
-    archive = Path(sys.argv[1]).resolve()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     with tempfile.TemporaryDirectory() as directory:
-        temp = Path(directory)
-        subprocess.run(["ditto", "-x", "-k", archive, temp], check=True)
-        check(temp / "Sonora.app", temp)
+        check(Path(sys.argv[1]).resolve(), Path(directory))

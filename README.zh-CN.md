@@ -92,6 +92,13 @@ npm run package
 
 只调试界面时，可以先运行 `npm run build:ui`，再运行 `.venv/bin/python -m scripts.package_app --preview`。该预览包输出到 `dist/preview/`，仅使用系统音色，无需模型授权。
 
+## GitHub Actions 构建
+
+[Release 工作流](https://github.com/giarld/sonora/actions/workflows/release.yml) 只构建 Apple 芯片 Mac（arm64）和 Windows x64 版本。在仓库的 Actions Secrets 中设置 `HF_TOKEN`，使用有权读取 [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1) 的只读令牌。只有模型下载步骤会接收该令牌。
+
+- **验证构建** · 点击「Run workflow」，选择 `master`。两个平台都会校验模型、运行测试、打包 ZIP，然后解压并离线验证 CLI 安装、语音合成、克隆与音轨编辑。手动运行不会上传安装包或创建 Release。
+- **准备发布草稿** · 推送形如 `vX.Y.Z` 的标签，版本号须与 `package.json` 和 `studio.VERSION` 一致。两端验证都通过后，工作流会创建 GitHub Release 草稿，附上 `Sonora-macOS-arm64.zip`、`Sonora-Windows-x64.zip` 和 `SHA256SUMS.txt`。正式发布需手动确认。
+
 ## 目录结构
 
 | 目录 | 内容 |
