@@ -1,0 +1,8 @@
+neutts==2.1.0
+pywebview>=6.0,<7
+numpy>=2,<3
+soundfile>=0.13,<1
+huggingface_hub>=1,<2
+audiotsm==0.1.2
+soxr>=1.0,<2
+pyobjc-framework-AVFoundation>=11,<14; sys_platform == "darwin"

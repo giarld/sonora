@@ -1,0 +1,71 @@
+# Environments, dependency trees and tool caches
+.venv/
+venv/
+node_modules/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage*
+htmlcov/
+*.tsbuildinfo
+*.log
+
+# Build products and native application bundles
+/build/
+/dist/
+*.spec
+*.app/
+*.exe
+*.dmg
+*.zip
+
+# NeuTTS snapshots, weights, dictionaries and generated inference caches
+/models/
+/neutts-mini-1/
+**/models--neuphonic--*/
+.huggingface/
+*.gguf
+*.gguf.*
+*.neutts-*
+*.safetensors
+*.onnx
+*.mlmodelc/
+*.bin
+*.dic
+
+# Local voices, recordings and workspace data
+*.mtv
+*.wav
+*.aif
+*.aiff
+*.flac
+*.m4a
+/voices/
+/tracks/
+/studio.json
+/skill-folder.json
+
+# Authentication, local configuration and signing credentials
+.env
+.env.*
+!.env.example
+.hf_token
+/token
+/stored_tokens
+*.pem
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+
+# OS, editor and personal assistant settings
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.codex/
+.agents/

@@ -1,0 +1,70 @@
+{
+  "repo": "neuphonic/neutts-mini-1",
+  "revision": "0d00c58515ae2063ef41a9781a64005a0bab6ed0",
+  "files": {
+    "LICENSE": {
+      "size": 11078,
+      "gitBlob": "d0ef2951353a8d36bb6278daf8a0cdae559c87a7"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "size": 2407,
+      "gitBlob": "bdb2ac6091ac3d1a04b1fb9a6b41cf3c0f12a586"
+    },
+    "config.json": {
+      "size": 209,
+      "gitBlob": "74ec70cf4881a54b3811c108d8d5b7cbd2a9b5b7"
+    },
+    "japanese/COPYING": {
+      "size": 5865,
+      "gitBlob": "05d9789fde8883f09b0b9a814a53e6000346e964"
+    },
+    "japanese/char.bin": {
+      "size": 262496,
+      "sha256": "888ee94c5a8a7a26d24ab3f1b7155441351954fd51ea06b4a2f78bd742492b2f"
+    },
+    "japanese/left-id.def": {
+      "size": 77672,
+      "gitBlob": "51c269688b9591d76eab882b6339c83c960b3e5b"
+    },
+    "japanese/matrix.bin": {
+      "size": 3792262,
+      "sha256": "62fd16b4f64c851d5dc352ef0d5740c5fc83ddc7c203b2b0b1fc5271969a14ce"
+    },
+    "japanese/pos-id.def": {
+      "size": 1923,
+      "gitBlob": "ffd74a8e933dc71a0464c8123c5b887d3c425a7d"
+    },
+    "japanese/rewrite.def": {
+      "size": 7457,
+      "gitBlob": "81727723b1826e5cd765efb1685c27d129b937c4"
+    },
+    "japanese/right-id.def": {
+      "size": 77672,
+      "gitBlob": "51c269688b9591d76eab882b6339c83c960b3e5b"
+    },
+    "japanese/sys.dic": {
+      "size": 103073776,
+      "sha256": "ca57d9029691a70a5dfb99afc2844180256161d7130da65b1a867510e129b9a6"
+    },
+    "japanese/unk.dic": {
+      "size": 5690,
+      "gitBlob": "2635af4613f6c6012259743bad97594ab0c85bc0"
+    },
+    "licenses/Apache-2.0.txt": {
+      "size": 11358,
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    "neutts-backbone-q8_0.gguf": {
+      "size": 54083840,
+      "sha256": "03385d49ed39ff33cb560cb996b4d687c2bd504d9f9cc4bc1e829ee6deb7c119"
+    },
+    "neutts-decoder-q8_0.gguf": {
+      "size": 24452704,
+      "sha256": "3d08dd4dc9ba827b15aa14dc6e3f84bf5fee78d72f4e70ceb204090025bdc72d"
+    },
+    "neutts-voice-encoder-q8_0.gguf": {
+      "size": 49207712,
+      "sha256": "716fae94ff76eabd4dca162e6b07f37f4c8b020478bf67ee84dc0b7f9a7a4f08"
+    }
+  }
+}

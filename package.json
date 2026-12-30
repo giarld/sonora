@@ -1,0 +1,29 @@
+{
+  "name": "sonora",
+  "private": true,
+  "version": "1.1.1",
+  "type": "module",
+  "scripts": {
+    "model": "node scripts/python.mjs -m scripts.bundle_model",
+    "build:ui": "tsc --noEmit && node scripts/build_ui.mjs",
+    "build": "npm run model && npm run build:ui",
+    "dev": "npm run build && node scripts/python.mjs main.py",
+    "package": "npm run build && node scripts/python.mjs -m scripts.package_app",
+    "test": "node scripts/python.mjs -m pytest -q"
+  },
+  "dependencies": {
+    "lucide-react": "^0.562.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.27.0",
+    "png-to-ico": "^3.0.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3"
+  },
+  "license": "MIT"
+}

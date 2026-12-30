@@ -1,0 +1,108 @@
+# Sonora
+
+English · [简体中文](README.zh-CN.md)
+
+Sonora is a local speech studio for macOS. Turn a script into speech, record a voice sample, and edit the result on a waveform. The desktop app and the `sonora` command share one [NeuTTS Mini 1](https://github.com/neuphonic/neutts) model and voice library.
+
+**Platform** · Apple silicon, macOS 14 or later. The interface is in Simplified Chinese. Windows support is in development.
+
+**Offline use** · A full build includes the model, 20 preset voices, the voice encoder and the Japanese dictionary. Once you have the app, you can work offline without installing Python, signing in or downloading weights.
+
+## Use the app
+
+Move `Sonora.app` to its permanent location before opening it. Sonora creates a sample project on first launch.
+
+1. **Write or import a script.** Paste up to 2,000 characters into the studio or open a UTF-8 text or Markdown file. Preview voices in the voice library (声音库). The model supports Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese and Italian.
+2. **Choose a voice.** Use a preset or open voice cloning (克隆声音). Read the displayed passage into your microphone, or import a WAV, FLAC or AIFF file with an exact transcript. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
+3. **Generate and review.** Adjust speed and volume, generate a take, then drag across the waveform to audition a selection. Trim, cut, mute or apply fades. Compare takes in generation history (生成历史) and export 24 kHz, 16-bit mono WAV.
+
+Sonora stores projects, edits, voice profiles and inference caches in `~/Library/Application Support/Sonora`. Cloning keeps the encoded voice, name, transcript and language locally. Sonora does not upload recordings.
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘ N | New project |
+| ⌘ Return | Generate speech |
+| ⌘ E | Export the current track |
+| ⌘ , | Open Settings |
+| Space | Play or pause |
+| ← / → | Seek by one second |
+| ⌘ Z / ⇧ ⌘ Z | Undo or redo an edit |
+
+## CLI and agent skill
+
+Select **设置 → 命令行 → 安装 CLI** to create a per-user `sonora` command. Adding its directory to PATH is optional. Open a new terminal after changing PATH. If you move the app, open it at its new location and select **修复关联** to repair the command.
+
+| Platform | Command location | Optional PATH change |
+| --- | --- | --- |
+| macOS | `~/.local/bin/sonora` | Add the command directory in `~/.zshrc` |
+| Windows (unreleased) | `%LOCALAPPDATA%\Sonora\bin\sonora.exe` | Add the command directory to the user PATH |
+
+You can also pass arguments directly to `Sonora.app/Contents/MacOS/Sonora` or the Windows application executable. Keep the Windows launcher and its adjacent `sonora.ini` together.
+
+```sh
+sonora status
+sonora voices
+sonora say --text "The first train leaves at sunrise." --voice nora --lang en -o train.wav
+sonora edit train.wav --op fade-in --end 0.25 -o final.wav
+sonora say --file narration.txt --voice nora --speed 1.1 -o story.wav
+```
+
+For a voice you are authorized to clone, supply the exact words in the reference recording. Use the returned `id` as the value of `--voice` on subsequent calls.
+
+```sh
+sonora clone --name "Narrator" --audio reference.wav --transcript "These are the words I recorded." --lang en --consent
+```
+
+Use `sonora --help` for details. Successful commands return JSON. Errors go to stderr with a nonzero exit code. Existing output files are protected unless you pass `--force`.
+
+Install or update the bundled [sonora-tts skill](skills/sonora-tts/SKILL.md) in **设置 → 技能**. Its default location is `~/.agents/skills/sonora-tts`. You can choose another parent directory. Updates preserve local edits.
+
+## Build from source
+
+On an Apple silicon Mac, install Xcode Command Line Tools, Python 3.12, [uv](https://docs.astral.sh/uv/) and Node.js 22 or later.
+
+```sh
+git clone https://github.com/giarld/sonora.git
+cd sonora
+uv venv --python 3.12
+uv pip install -r requirements-dev.txt
+npm ci
+```
+
+### Model access on the build machine
+
+The repository tracks a [manifest of filenames, sizes and hashes](scripts/model-files.json). Weights stay out of Git. For a first build without a local copy, accept the terms on [Hugging Face](https://huggingface.co/neuphonic/neutts-mini-1) and sign in on the build machine.
+
+```sh
+.venv/bin/hf auth login
+npm run package
+```
+
+The build verifies `build/models/neutts-mini-1/` before compiling the UI. For each missing or damaged file, it checks the local Hugging Face cache and then downloads the pinned revision if needed. It verifies replacement files before installing them. For an offline build, set `SONORA_MODEL_SOURCE` to the root of an authorized model snapshot. The packager includes only files on the manifest, along with the application and its dependencies.
+
+The macOS build creates `dist/Sonora.app` and `dist/Sonora-macOS-arm64.zip` with an ad hoc signature. Public distribution requires a separate Developer ID signing and notarization step.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run model` | Verify and prepare only the model files |
+| `npm run build` | Prepare the model, type-check the UI and build assets |
+| `npm run dev` | Build and open the desktop app from source |
+| `npm run package` | Build and package the full offline app |
+| `npm test` | Run the test suite, including inference when weights are available |
+| `.venv/bin/python tests/check_release.py dist/Sonora-macOS-arm64.zip` | Check the extracted release, CLI, offline synthesis, cloning, editing and signature |
+
+For a UI preview without model access, run `npm run build:ui` followed by `.venv/bin/python -m scripts.package_app --preview`. The preview in `dist/preview/` uses system voices.
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [studio/](studio/) | Python engine, audio editing, native bridge and CLI |
+| [ui/](ui/) | React, TypeScript, styles and app artwork |
+| [scripts/](scripts/) | Build tools, model manifest and Windows launcher source |
+| [skills/](skills/) | Bundled agent skill |
+| [tests/](tests/) | Automated tests and release checks |
+
+## License
+
+Sonora's original source code and documentation are available under the [MIT License](LICENSE). NeuTTS, the model, stock voices and third-party dependencies retain their own licenses. Review the [NeuTTS Open License](https://github.com/neuphonic/neutts/blob/main/LICENSE) and [voice credits](https://github.com/neuphonic/neutts/blob/main/neutts/voices/VOICES.md) before redistribution or commercial use. The app includes license notices in **设置 → 语音模型**.
