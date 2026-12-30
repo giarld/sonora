@@ -49,6 +49,12 @@ if (process.platform === "darwin") {
   }
   const entries = Object.entries(images).map(([tag, w]) => chunk(tag, render(w)))
   writeFileSync("build/sonora.icns", chunk("icns", Buffer.concat(entries)))
+  // dmgbuild combines the standard and Retina artwork into one Finder background.
+  const artwork = readFileSync("ui/assets/installer.svg", "utf8")
+  for (const scale of [1, 2]) {
+    const image = new Resvg(artwork, { fitTo: { mode: "zoom", value: scale } })
+    writeFileSync(`build/installer${scale === 2 ? "@2x" : ""}.png`, image.render().asPng())
+  }
 }
 const licenses = ["lucide-react", "react", "react-dom", "scheduler"].map(
   (name) => name + "\n" + readFileSync("node_modules/" + name + "/LICENSE", "utf-8"),

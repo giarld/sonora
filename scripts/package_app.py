@@ -123,6 +123,8 @@ subprocess.run(
 if MAC:
     import plistlib
 
+    from dmgbuild import build_dmg
+
     app = destination / "Sonora.app"
     path = app / "Contents/Info.plist"
     plist = plistlib.loads(path.read_bytes())
@@ -171,8 +173,23 @@ if MAC:
             )
     # A smoke test must leave the signed resources unchanged.
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
-    archive = destination / "Sonora-macOS-arm64.zip"
-    subprocess.run(["ditto", "-c", "-k", "--keepParent", str(app), str(archive)], check=True)
+    image = destination / "Sonora-macOS-arm64.dmg"
+    build_dmg(
+        str(image),
+        "Sonora",
+        settings={
+            "format": "UDZO",
+            "files": [str(app)],
+            "symlinks": {"Applications": "/Applications"},
+            "icon": str(ROOT / "build/sonora.icns"),
+            "background": str(ROOT / "build/installer.png"),
+            "window_rect": ((180, 160), (600, 324)),
+            "icon_locations": {app.name: (150, 144), "Applications": (450, 144)},
+            "icon_size": 112,
+            "text_size": 14,
+        },
+    )
+    subprocess.run(["hdiutil", "verify", "-quiet", image], check=True)
     final = out / app.name
     if final.exists():
         old = plistlib.loads((final / "Contents/Info.plist").read_bytes())
@@ -180,7 +197,7 @@ if MAC:
             raise SystemExit(f"Refusing to replace an unrelated application at {final}")
         final.rename(destination / "previous.app")
     app.rename(final)
-    archive.replace(out / archive.name)
+    image.replace(out / image.name)
     stage.cleanup()
 elif not preview:
     from scripts.windows import build_msi

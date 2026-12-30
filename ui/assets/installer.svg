@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="324" viewBox="0 0 600 324">
+  <defs>
+    <linearGradient id="surface" x2="0" y2="1">
+      <stop stop-color="#fafcff"/>
+      <stop offset="1" stop-color="#eaf1ff"/>
+    </linearGradient>
+    <linearGradient id="sound" x2="1" y2="0">
+      <stop stop-color="#79baff"/>
+      <stop offset="1" stop-color="#425dec"/>
+    </linearGradient>
+    <path id="wave" d="M-20 292C98 204 174 351 302 295S484 240 620 302"/>
+  </defs>
+  <path fill="url(#surface)" d="M0 0h600v324H0z"/>
+  <g fill="none" stroke="url(#sound)" stroke-width="1.25" opacity=".14">
+    <use href="#wave"/>
+    <use href="#wave" transform="translate(0 8)"/>
+    <use href="#wave" transform="translate(0 16)"/>
+    <use href="#wave" transform="translate(0 24)"/>
+    <use href="#wave" transform="translate(0 32)"/>
+    <use href="#wave" transform="translate(0 40)"/>
+  </g>
+  <path d="M256 142v4m9-10v16m9-26v36m9-31v26m9-17v8m11-4h41m-14-14 14 14-14 14"
+        fill="none" stroke="url(#sound)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -10,7 +10,7 @@ Sonora is a local speech studio for macOS. Turn a script into speech, record a v
 
 ## Use the app
 
-Move `Sonora.app` to its permanent location before opening it. Sonora creates a sample project on first launch.
+On macOS, open `Sonora-macOS-arm64.dmg`, drag Sonora to **Applications**, eject the disk image and open Sonora from Applications. Sonora creates a sample project on first launch.
 
 **App language** · Sonora follows the system language by default. Choose **Settings → App Language** (设置 → 界面语言) to switch between English and Simplified Chinese. The change takes effect immediately and is saved for future launches. It also localizes CLI help and errors. Existing scripts, voices and speech languages stay unchanged.
 
@@ -82,7 +82,7 @@ npm run package
 
 The build verifies `build/models/neutts-mini-1/` before compiling the UI. For each missing or damaged file, it checks the local Hugging Face cache and then downloads the pinned revision if needed. It verifies replacement files before installing them. For an offline build, set `SONORA_MODEL_SOURCE` to the root of an authorized model snapshot. The packager includes only files on the manifest, along with the application and its dependencies.
 
-The macOS build creates `dist/Sonora.app` and `dist/Sonora-macOS-arm64.zip` with an ad hoc signature. Public distribution requires a separate Developer ID signing and notarization step.
+The macOS build creates an ad hoc signed `dist/Sonora.app` and packages it in a compressed, read-only disk image at `dist/Sonora-macOS-arm64.dmg`. Public distribution requires a separate Developer ID signing and notarization step.
 
 | Command | Purpose |
 | --- | --- |
@@ -91,7 +91,7 @@ The macOS build creates `dist/Sonora.app` and `dist/Sonora-macOS-arm64.zip` with
 | `npm run dev` | Build and open the desktop app from source |
 | `npm run package` | Build and package the full offline app |
 | `npm test` | Run the test suite, including inference when weights are available |
-| `.venv/bin/python tests/check_release.py dist/Sonora-macOS-arm64.zip` | Check the extracted release, CLI, offline synthesis, cloning, editing and signature |
+| `.venv/bin/python tests/check_release.py dist/Sonora-macOS-arm64.dmg` | Mount the DMG, copy the app, eject and verify the signature, CLI, offline synthesis, cloning and editing |
 
 For a UI preview without model access, run `npm run build:ui` followed by `.venv/bin/python -m scripts.package_app --preview`. The preview in `dist/preview/` uses system voices.
 
@@ -99,8 +99,8 @@ For a UI preview without model access, run `npm run build:ui` followed by `.venv
 
 The [Release workflow](https://github.com/giarld/sonora/actions/workflows/release.yml) builds only macOS on Apple silicon (arm64) and Windows x64. Set the repository Actions secret `HF_TOKEN` to a read token with access to [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1). Only the model download step receives the token.
 
-- **Verify a build** · Choose **Run workflow** on `master`. Both jobs check the model and run the tests. The macOS job extracts the ZIP and checks the app signature. The Windows job installs the MSI, checks the Start menu shortcut and uninstalls the app after testing. Both run offline checks for the CLI launcher, speech synthesis, cloning and audio editing. Manual runs leave no downloadable package and create no release.
-- **Prepare a draft** · Push a tag of the form `vX.Y.Z` matching both `package.json` and `studio.VERSION`. After both builds pass, the workflow attaches `Sonora-macOS-arm64.zip`, `Sonora-Windows-x64.msi` and `SHA256SUMS.txt` to a draft GitHub Release. Publishing is a separate manual step.
+- **Verify a build** · Choose **Run workflow** on `master`. Both jobs check the model and run the tests. The macOS job mounts the DMG, copies Sonora to a temporary Applications folder, ejects the image and verifies the copy’s signature. The Windows job installs the MSI, checks the Start menu shortcut and uninstalls the app after testing. Both run offline checks for the CLI launcher, speech synthesis, cloning and audio editing. Manual runs leave no downloadable package and create no release.
+- **Prepare a draft** · Push a tag of the form `vX.Y.Z` matching both `package.json` and `studio.VERSION`. After both builds pass, the workflow attaches `Sonora-macOS-arm64.dmg`, `Sonora-Windows-x64.msi` and `SHA256SUMS.txt` to a draft GitHub Release. Publishing is a separate manual step.
 
 ### Windows x64 installer
 

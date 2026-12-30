@@ -1,4 +1,4 @@
-"""Check a macOS ZIP or an installed Windows directory using fresh, offline user data."""
+"""Check a macOS DMG or an installed Windows directory using fresh, offline user data."""
 
 import json
 import os
@@ -11,6 +11,30 @@ from unittest.mock import patch
 
 import numpy as np
 import soundfile as sf
+
+
+def install_mac(image, temp):
+    from ds_store import DSStore
+
+    mount = temp / "volume"
+    mount.mkdir()
+    app = temp / "Applications/Sonora.app"
+    app.parent.mkdir()
+    subprocess.run(
+        ["hdiutil", "attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", mount, image],
+        check=True,
+    )
+    try:
+        assert (mount / "Applications").readlink() == Path("/Applications")
+        assert (mount / ".background.tiff").is_file()
+        with DSStore.open(str(mount / ".DS_Store"), "r") as layout:
+            assert layout[app.name]["Iloc"][0] < layout["Applications"]["Iloc"][0]
+        # Simulate dragging to Applications without touching the host's installed copy.
+        subprocess.run(["ditto", mount / app.name, app], check=True)
+    finally:
+        subprocess.run(["hdiutil", "detach", mount], check=True)
+    print("DMG layout, copy and eject OK")
+    return app
 
 
 def check_mac(app, temp, env, version):
@@ -82,8 +106,7 @@ def check(package, temp):
     env = {"HOME": str(temp), "HF_HUB_OFFLINE": "1", "SONORA_HOME": str(temp)}
     if MAC:
         env["PATH"] = "/usr/bin:/bin"
-        subprocess.run(["ditto", "-x", "-k", package, temp], check=True)
-        app = temp / "Sonora.app"
+        app = install_mac(package, temp)
         binary = check_mac(app, temp, env, VERSION)
         resources = app / "Contents/Resources"
     elif WINDOWS:

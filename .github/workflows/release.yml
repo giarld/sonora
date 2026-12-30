@@ -25,7 +25,7 @@ jobs:
           - target: macOS-arm64
             runner: macos-26
             arch: arm64
-            extension: zip
+            extension: dmg
           - target: Windows-x64
             runner: windows-2025
             arch: x64
@@ -95,9 +95,9 @@ jobs:
           npm run build:ui
           python -m scripts.package_app
 
-      - name: Verify the extracted macOS app offline
+      - name: Mount the DMG, copy the app, eject and verify offline
         if: runner.os == 'macOS'
-        run: python tests/check_release.py dist/Sonora-macOS-arm64.zip
+        run: python tests/check_release.py dist/Sonora-macOS-arm64.dmg
 
       - name: Install, verify offline and uninstall the Windows MSI
         if: runner.os == 'Windows'
@@ -149,16 +149,16 @@ jobs:
           pattern: Sonora-*
           merge-multiple: true
           path: release
-      - name: Attach the ZIP, MSI and checksums to the draft
+      - name: Attach the DMG, MSI and checksums to the draft
         working-directory: release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          files=(Sonora-macOS-arm64.zip Sonora-Windows-x64.msi)
+          files=(Sonora-macOS-arm64.dmg Sonora-Windows-x64.msi)
           sha256sum "${files[@]}" > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
             --title "Sonora $GITHUB_REF_NAME" --generate-notes \
-            --notes "Includes NeuTTS Mini 1 for offline use. The macOS app uses ad hoc signing and is not notarized. On Windows x64, run the unsigned MSI as an administrator and open Sonora from Start." \
+            --notes "Includes NeuTTS Mini 1 for offline use. On Apple silicon, open the DMG, drag Sonora to Applications and eject the disk image. The app uses ad hoc signing and is not notarized. On Windows x64, run the unsigned MSI as an administrator and open Sonora from Start." \
             "${files[@]}" SHA256SUMS.txt

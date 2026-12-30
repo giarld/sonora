@@ -8,7 +8,7 @@ macOS 本地语音工作室，基于 [Neuphonic NeuTTS](https://github.com/neuph
 
 **界面语言** · 默认跟随系统语言。打开「设置 → 界面语言」可选择「跟随系统」「简体中文」或「English」。切换立即生效并自动保存，命令行帮助和应用提示也会随之切换。已有项目的文稿、音色和配音语言保持不变。
 
-1. 将完整的 Sonora.app 放到希望长期使用的位置。首次启动会根据界面语言创建中文或英文示例项目，并合成一段旁白。
+1. 在 macOS 上打开 `Sonora-macOS-arm64.dmg`，将 Sonora 拖到「应用程序」，弹出磁盘映像，再从「应用程序」启动 Sonora。首次启动会根据界面语言创建中文或英文示例项目，并合成一段旁白。
 2. 在「创作台」中输入文稿或导入 UTF-8 的 TXT、Markdown。打开「声音库」选择音色或试听。输入语言与录音语言相同时效果通常更好。文稿最多 2000 字符，长文会分段合成。支持中文、英语、日语、韩语、法语、德语、西班牙语、葡萄牙语和意大利语。
 3. 在「声音克隆」中新建音色，填写名称并选择录音语言。建议在安静环境下录制 5–8 秒清晰人声。请仅使用本人或已获授权的声音。
    - **现场录音**时，点击「开始录音」，首次使用时允许麦克风权限。看到电平和计时后，完整朗读所选语言的提示文字。读完点击「停止录音」，最长 20 秒自动停止。可以回放和重录，朗读稿自动作为逐字稿。切换语言后需重新录制。
@@ -79,7 +79,7 @@ npm run package
 
 构建流程会在编译界面前校验 `build/models/neutts-mini-1/`。对于缺失或损坏的文件，先检查本机 Hugging Face 缓存，仍缺少时自动下载锁定版本。所有待替换文件通过校验后才会写入构建目录。离线构建可将 `SONORA_MODEL_SOURCE` 指向已获授权的完整快照根目录。打包时只收录清单指定的模型文件，应用使用者无需登录或下载权重。
 
-构建产物为 `dist/Sonora.app` 和 `dist/Sonora-macOS-arm64.zip`。默认使用本地临时签名，面向公众分发时另行完成 Developer ID 签名与公证。
+构建会生成使用本地临时签名的 `dist/Sonora.app`，再打包为压缩只读磁盘映像 `dist/Sonora-macOS-arm64.dmg`。面向公众分发时需另行完成 Developer ID 签名与公证。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -88,7 +88,7 @@ npm run package
 | `npm run dev` | 构建并从源码启动应用 |
 | `npm run package` | 构建并打包完整离线应用 |
 | `npm test` | 运行自动化测试，模型已就绪时包含真实推理测试 |
-| `.venv/bin/python tests/check_release.py dist/Sonora-macOS-arm64.zip` | 解压后验证命令行、离线合成、克隆、编辑和签名 |
+| `.venv/bin/python tests/check_release.py dist/Sonora-macOS-arm64.dmg` | 挂载 DMG、复制应用并弹出映像，再验证签名、命令行、离线合成、克隆和编辑 |
 
 只调试界面时，可以先运行 `npm run build:ui`，再运行 `.venv/bin/python -m scripts.package_app --preview`。该预览包输出到 `dist/preview/`，仅使用系统音色，无需模型授权。
 
@@ -96,8 +96,8 @@ npm run package
 
 [Release 工作流](https://github.com/giarld/sonora/actions/workflows/release.yml) 只构建 Apple 芯片 Mac（arm64）和 Windows x64 版本。在仓库的 Actions Secrets 中设置 `HF_TOKEN`，使用有权读取 [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1) 的只读令牌。只有模型下载步骤会接收该令牌。
 
-- **验证构建** · 点击「Run workflow」，选择 `master`。两个平台都会校验模型、运行测试。macOS 解压 ZIP 并检查应用签名，Windows 安装 MSI、检查开始菜单入口并在测试后卸载。两端都会离线验证 CLI 安装、语音合成、克隆与音轨编辑。手动运行不会上传安装包或创建 Release。
-- **准备发布草稿** · 推送形如 `vX.Y.Z` 的标签，版本号须与 `package.json` 和 `studio.VERSION` 一致。两端验证都通过后，工作流会创建 GitHub Release 草稿，附上 `Sonora-macOS-arm64.zip`、`Sonora-Windows-x64.msi` 和 `SHA256SUMS.txt`。正式发布需手动确认。
+- **验证构建** · 点击「Run workflow」，选择 `master`。两个平台都会校验模型、运行测试。macOS 挂载 DMG，将应用复制到临时目录，弹出映像后验证应用签名。Windows 安装 MSI、检查开始菜单入口并在测试后卸载。两端都会离线验证 CLI 安装、语音合成、克隆与音轨编辑。手动运行不会上传安装包或创建 Release。
+- **准备发布草稿** · 推送形如 `vX.Y.Z` 的标签，版本号须与 `package.json` 和 `studio.VERSION` 一致。两端验证都通过后，工作流会创建 GitHub Release 草稿，附上 `Sonora-macOS-arm64.dmg`、`Sonora-Windows-x64.msi` 和 `SHA256SUMS.txt`。正式发布需手动确认。
 
 ### Windows x64 安装包
 
