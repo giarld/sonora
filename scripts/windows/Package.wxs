@@ -6,8 +6,8 @@
     <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of Sonora is already installed." />
     <MediaTemplate EmbedCab="yes" />
-    <Icon Id="Sonora.ico" SourceFile="$(var.BuildDir)\sonora.ico" />
-    <Property Id="ARPPRODUCTICON" Value="Sonora.ico" />
+    <Icon Id="Sonora.exe" SourceFile="$(var.AppDir)\Sonora.exe" />
+    <Property Id="ARPPRODUCTICON" Value="Sonora.exe" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/giarld/sonora" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
@@ -17,7 +17,7 @@
       <Component Id="SonoraApp" Directory="INSTALLFOLDER">
         <File Id="SonoraExe" Source="$(var.AppDir)\Sonora.exe" KeyPath="yes">
           <Shortcut Id="SonoraStartMenu" Directory="ProgramMenuFolder" Name="Sonora"
-                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="Sonora.ico" />
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="Sonora.exe" />
         </File>
       </Component>
       <Files Directory="INSTALLFOLDER" Subdirectory="_internal" Include="$(var.AppDir)\_internal\**" />

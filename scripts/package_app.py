@@ -183,37 +183,8 @@ if MAC:
     archive.replace(out / archive.name)
     stage.cleanup()
 elif not preview:
-    # The installer shows the licenses from this build, including the pinned model.
-    build = ROOT / "build"
-    licenses = "\n\n".join(
-        path.read_text(encoding="utf-8").strip()
-        for path in (ROOT / "LICENSE", bundle_model.BUNDLED / "LICENSE")
-    )
-    escaped = licenses.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
-    (build / "licenses.rtf").write_text(
-        r"{\rtf1\ansi\ansicpg1252{\fonttbl{\f0 Segoe UI;}}\f0\fs18 "
-        + escaped.replace("\n", "\\par\n")
-        + "}",
-        encoding="cp1252",
-    )
-    subprocess.run(
-        [
-            "dotnet",
-            "build",
-            str(ROOT / "scripts/windows/Sonora.wixproj"),
-            "--configuration",
-            "Release",
-            "--output",
-            str(destination),
-            "-p:Platform=x64",
-            f"-p:BaseIntermediateOutputPath={build / 'wix'}/",
-            f"-p:SonoraVersion={VERSION}",
-            f"-p:BuildDir={build}",
-            f"-p:AppDir={destination / 'Sonora'}",
-        ],
-        check=True,
-    )
-    installer = destination / "Sonora-Windows-x64.msi"
-    installer.replace(out / installer.name)
+    from scripts.windows import build_msi
+
+    build_msi(destination, out)
     stage.cleanup()
 print(f"Release files: {out}")
