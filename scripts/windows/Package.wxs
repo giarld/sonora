@@ -1,0 +1,29 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Sonora" Manufacturer="giarld" Version="$(var.SonoraVersion)"
+           UpgradeCode="06C03FE8-F262-4574-92AE-C3A0E86C839A"
+           Scope="perMachine" InstallerVersion="500" Compressed="yes">
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Sonora is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Sonora.ico" SourceFile="$(var.BuildDir)\sonora.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Sonora.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/giarld/sonora" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Sonora" />
+    </StandardDirectory>
+    <Feature Id="Sonora" Title="Sonora">
+      <Component Id="SonoraApp" Directory="INSTALLFOLDER">
+        <File Id="SonoraExe" Source="$(var.AppDir)\Sonora.exe" KeyPath="yes">
+          <Shortcut Id="SonoraStartMenu" Directory="ProgramMenuFolder" Name="Sonora"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="Sonora.ico" />
+        </File>
+      </Component>
+      <Files Directory="INSTALLFOLDER" Subdirectory="_internal" Include="$(var.AppDir)\_internal\**" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.BuildDir)\licenses.rtf" />
+  </Package>
+</Wix>

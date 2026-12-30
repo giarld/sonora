@@ -99,8 +99,14 @@ For a UI preview without model access, run `npm run build:ui` followed by `.venv
 
 The [Release workflow](https://github.com/giarld/sonora/actions/workflows/release.yml) builds only macOS on Apple silicon (arm64) and Windows x64. Set the repository Actions secret `HF_TOKEN` to a read token with access to [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1). Only the model download step receives the token.
 
-- **Verify a build** · Choose **Run workflow** on `master`. Both jobs check the model, run the tests, build a ZIP and test the extracted app offline. The checks cover the CLI launcher, speech synthesis, cloning and audio editing. Manual runs leave no downloadable package and create no release.
-- **Prepare a draft** · Push a tag of the form `vX.Y.Z` matching both `package.json` and `studio.VERSION`. After both builds pass, the workflow attaches `Sonora-macOS-arm64.zip`, `Sonora-Windows-x64.zip` and `SHA256SUMS.txt` to a draft GitHub Release. Publishing is a separate manual step.
+- **Verify a build** · Choose **Run workflow** on `master`. Both jobs check the model and run the tests. The macOS job extracts the ZIP and checks the app signature. The Windows job installs the MSI, checks the Start menu shortcut and uninstalls the app after testing. Both run offline checks for the CLI launcher, speech synthesis, cloning and audio editing. Manual runs leave no downloadable package and create no release.
+- **Prepare a draft** · Push a tag of the form `vX.Y.Z` matching both `package.json` and `studio.VERSION`. After both builds pass, the workflow attaches `Sonora-macOS-arm64.zip`, `Sonora-Windows-x64.msi` and `SHA256SUMS.txt` to a draft GitHub Release. Publishing is a separate manual step.
+
+### Windows x64 installer
+
+For a local Windows build, install the .NET SDK in addition to Python 3.12 x64, uv and Node.js 22 or later. Follow the source build steps above, using `.venv\Scripts\hf.exe auth login` for model access. `npm run package` restores WiX via NuGet and creates `dist\Sonora-Windows-x64.msi` with the model embedded.
+
+The unsigned MSI installs Sonora for all users and requires administrator approval. The default location is `%ProgramFiles%\Sonora`. Open Sonora from Start. The desktop UI requires the WebView2 Runtime. CLI setup, PATH changes and skill installation remain optional per-user actions in Settings. Uninstalling from **Settings → Apps → Installed apps** preserves projects and voices in `%LOCALAPPDATA%\Sonora`.
 
 ## Repository layout
 

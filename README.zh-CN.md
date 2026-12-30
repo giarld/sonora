@@ -96,8 +96,14 @@ npm run package
 
 [Release 工作流](https://github.com/giarld/sonora/actions/workflows/release.yml) 只构建 Apple 芯片 Mac（arm64）和 Windows x64 版本。在仓库的 Actions Secrets 中设置 `HF_TOKEN`，使用有权读取 [NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1) 的只读令牌。只有模型下载步骤会接收该令牌。
 
-- **验证构建** · 点击「Run workflow」，选择 `master`。两个平台都会校验模型、运行测试、打包 ZIP，然后解压并离线验证 CLI 安装、语音合成、克隆与音轨编辑。手动运行不会上传安装包或创建 Release。
-- **准备发布草稿** · 推送形如 `vX.Y.Z` 的标签，版本号须与 `package.json` 和 `studio.VERSION` 一致。两端验证都通过后，工作流会创建 GitHub Release 草稿，附上 `Sonora-macOS-arm64.zip`、`Sonora-Windows-x64.zip` 和 `SHA256SUMS.txt`。正式发布需手动确认。
+- **验证构建** · 点击「Run workflow」，选择 `master`。两个平台都会校验模型、运行测试。macOS 解压 ZIP 并检查应用签名，Windows 安装 MSI、检查开始菜单入口并在测试后卸载。两端都会离线验证 CLI 安装、语音合成、克隆与音轨编辑。手动运行不会上传安装包或创建 Release。
+- **准备发布草稿** · 推送形如 `vX.Y.Z` 的标签，版本号须与 `package.json` 和 `studio.VERSION` 一致。两端验证都通过后，工作流会创建 GitHub Release 草稿，附上 `Sonora-macOS-arm64.zip`、`Sonora-Windows-x64.msi` 和 `SHA256SUMS.txt`。正式发布需手动确认。
+
+### Windows x64 安装包
+
+在 Windows 上本地构建时，需安装 .NET SDK、Python 3.12 x64、uv 和 Node.js 22 或更高版本。按上面的源码构建流程操作，模型登录命令改为 `.venv\Scripts\hf.exe auth login`。`npm run package` 会通过 NuGet 获取 WiX，生成内置模型的 `dist\Sonora-Windows-x64.msi`。
+
+MSI 当前未签名，安装范围为所有用户，需要管理员授权。默认安装到 `%ProgramFiles%\Sonora`，可从开始菜单启动。桌面界面需要 WebView2 Runtime。CLI、PATH 和技能仍由用户在应用设置中按需配置。在 Windows「设置 → 应用 → 已安装的应用」中卸载会保留 `%LOCALAPPDATA%\Sonora` 下的项目和音色。
 
 ## 目录结构
 

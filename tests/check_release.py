@@ -1,4 +1,4 @@
-"""Check a native release after extraction, with fresh user data and offline inference."""
+"""Check a macOS ZIP or an installed Windows directory using fresh, offline user data."""
 
 import json
 import os
@@ -6,7 +6,6 @@ import plistlib
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -76,14 +75,14 @@ def check_windows(app, temp, env, version):
     return launcher
 
 
-def check(archive, temp):
+def check(package, temp):
     from scripts.bundle_model import verify
     from studio import MAC, VERSION, WINDOWS
 
     env = {"HOME": str(temp), "HF_HUB_OFFLINE": "1", "SONORA_HOME": str(temp)}
     if MAC:
         env["PATH"] = "/usr/bin:/bin"
-        subprocess.run(["ditto", "-x", "-k", archive, temp], check=True)
+        subprocess.run(["ditto", "-x", "-k", package, temp], check=True)
         app = temp / "Sonora.app"
         binary = check_mac(app, temp, env, VERSION)
         resources = app / "Contents/Resources"
@@ -92,9 +91,7 @@ def check(archive, temp):
             if name in os.environ:
                 env[name] = os.environ[name]
         env.update(USERPROFILE=str(temp), LOCALAPPDATA=str(temp), APPDATA=str(temp))
-        with zipfile.ZipFile(archive) as bundle:
-            bundle.extractall(temp)
-        app = temp / "Sonora"
+        app = package
         binary = check_windows(app, temp, env, VERSION)
         resources = app / "_internal"
     else:

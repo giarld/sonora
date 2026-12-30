@@ -31,8 +31,8 @@ if not (ROOT / "build/assets/index.html").is_file():
     raise SystemExit("Run npm run build first.")
 resources = [] if preview else bundle_model.data_flags()
 out.mkdir(parents=True, exist_ok=True)
-# Keep PyInstaller's unpacked working copy out of the macOS release directory.
-stage = tempfile.TemporaryDirectory(dir=out) if MAC else None
+# Keep PyInstaller's unpacked copy and installer intermediates out of the release.
+stage = tempfile.TemporaryDirectory(dir=out) if MAC or not preview else None
 destination = Path(stage.name) if stage else out
 if WINDOWS:
     # The installed command dispatches to the packaged app. No second runtime.
@@ -182,8 +182,38 @@ if MAC:
     app.rename(final)
     archive.replace(out / archive.name)
     stage.cleanup()
-else:
-    import shutil
-
-    shutil.make_archive(str(out / "Sonora-Windows-x64"), "zip", out, "Sonora")
+elif not preview:
+    # The installer shows the licenses from this build, including the pinned model.
+    build = ROOT / "build"
+    licenses = "\n\n".join(
+        path.read_text(encoding="utf-8").strip()
+        for path in (ROOT / "LICENSE", bundle_model.BUNDLED / "LICENSE")
+    )
+    escaped = licenses.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
+    (build / "licenses.rtf").write_text(
+        r"{\rtf1\ansi\ansicpg1252{\fonttbl{\f0 Segoe UI;}}\f0\fs18 "
+        + escaped.replace("\n", "\\par\n")
+        + "}",
+        encoding="cp1252",
+    )
+    subprocess.run(
+        [
+            "dotnet",
+            "build",
+            str(ROOT / "scripts/windows/Sonora.wixproj"),
+            "--configuration",
+            "Release",
+            "--output",
+            str(destination),
+            "-p:Platform=x64",
+            f"-p:BaseIntermediateOutputPath={build / 'wix'}/",
+            f"-p:SonoraVersion={VERSION}",
+            f"-p:BuildDir={build}",
+            f"-p:AppDir={destination / 'Sonora'}",
+        ],
+        check=True,
+    )
+    installer = destination / "Sonora-Windows-x64.msi"
+    installer.replace(out / installer.name)
+    stage.cleanup()
 print(f"Release files: {out}")
