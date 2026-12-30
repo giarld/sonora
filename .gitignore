@@ -48,6 +48,7 @@ htmlcov/
 /tracks/
 /studio.json
 /skill-folder.json
+/interface.json
 
 # Authentication, local configuration and signing credentials
 .env

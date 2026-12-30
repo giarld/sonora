@@ -1,3 +1,4 @@
+import { useText } from "./i18n"
 import { useEffect, useRef, useState } from "react"
 import {
   Play,
@@ -82,6 +83,7 @@ function Peaks({ samples }: { samples: Int16Array }) {
 }
 
 export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPlay }: Props) {
+  const t = useText()
   const [samples, setSamples] = useState<Int16Array>()
   const [pos, setPos] = useState(0),
     [playing, setPlaying] = useState(false)
@@ -218,13 +220,13 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
       <div className="row timeline-head">
         <h2>
           <AudioLines />
-          音轨编辑
+          {t("音轨编辑")}
         </h2>
         <div className="tools">
-          <IconButton label="撤销" disabled={busy || !undo} onClick={() => step(-1)}>
+          <IconButton label={t("撤销")} disabled={busy || !undo} onClick={() => step(-1)}>
             <Undo2 />
           </IconButton>
-          <IconButton label="重做" disabled={busy || !redo} onClick={() => step(1)}>
+          <IconButton label={t("重做")} disabled={busy || !redo} onClick={() => step(1)}>
             <Redo2 />
           </IconButton>
           <i />
@@ -235,19 +237,19 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
               setRange(true)
             }}
             disabled={!samples || busy}
-            title="输入选区起止秒数"
+            title={t("输入选区起止秒数")}
           >
-            选区
+            {t("选区")}
           </button>
           {tools.map(([op, name, tip, Icon]) => (
             <button
               key={op}
-              title={selection ? tip : "在波形上拖动以选择片段"}
+              title={selection ? t(tip) : t("在波形上拖动以选择片段")}
               disabled={busy || !selection}
               onClick={() => edit(op, a, b)}
             >
               <Icon />
-              {name}
+              {t(name)}
             </button>
           ))}
         </div>
@@ -259,7 +261,7 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
             style={{ width: zoom * 100 + "%" }}
             role="slider"
             tabIndex={0}
-            aria-label="音频播放位置"
+            aria-label={t("音频播放位置")}
             aria-valuemin={0}
             aria-valuenow={+pos.toFixed(3)}
             aria-valuemax={duration}
@@ -314,16 +316,16 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
       ) : (
         <div className="empty-wave">
           {loadError ? (
-            "无法读取该音轨"
+            t("无法读取该音轨")
           ) : clip || busy ? (
             <>
               <Spinner />
-              正在准备音轨…
+              {t("正在准备音轨…")}
             </>
           ) : (
             <>
               <AudioLines />
-              生成语音后，可在这里试听和编辑
+              {t("生成语音后，可在这里试听和编辑")}
             </>
           )}
         </div>
@@ -336,7 +338,7 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
         </div>
         <div className="playback">
           <IconButton
-            label="回到起点"
+            label={t("回到起点")}
             disabled={!samples}
             onClick={() => {
               seek(a)
@@ -346,11 +348,16 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
           >
             <SkipBack fill="currentColor" />
           </IconButton>
-          <IconButton className="play" label={playing ? "暂停" : "播放"} disabled={!samples} onClick={play}>
+          <IconButton
+            className="play"
+            label={playing ? t("暂停") : t("播放")}
+            disabled={!samples}
+            onClick={play}
+          >
             {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
           </IconButton>
           <IconButton
-            label="跳至结尾"
+            label={t("跳至结尾")}
             disabled={!samples}
             onClick={() => {
               audio.current?.pause()
@@ -364,23 +371,23 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
           </IconButton>
         </div>
         <div className="tools zoom">
-          <IconButton label="循环播放" aria-pressed={loop} onClick={() => setLoop(!loop)}>
+          <IconButton label={t("循环播放")} aria-pressed={loop} onClick={() => setLoop(!loop)}>
             <Repeat2 />
           </IconButton>
           <i />
-          <IconButton label="缩小" disabled={zoom <= 1} onClick={() => setZoom(zoom / 2)}>
+          <IconButton label={t("缩小")} disabled={zoom <= 1} onClick={() => setZoom(zoom / 2)}>
             <ZoomOut />
           </IconButton>
-          <button className="ratio" title="恢复原始缩放" onClick={() => setZoom(1)}>
+          <button className="ratio" title={t("恢复原始缩放")} onClick={() => setZoom(1)}>
             {zoom * 100}%
           </button>
-          <IconButton label="放大" disabled={!samples || zoom >= 8} onClick={() => setZoom(zoom * 2)}>
+          <IconButton label={t("放大")} disabled={!samples || zoom >= 8} onClick={() => setZoom(zoom * 2)}>
             <ZoomIn />
           </IconButton>
         </div>
       </div>
       {range && (
-        <Modal title="精确选择片段" close={() => setRange(false)}>
+        <Modal title={t("精确选择片段")} close={() => setRange(false)}>
           <form
             onInput={(e) => {
               ;(e.currentTarget.elements.namedItem("end") as HTMLInputElement).setCustomValidity("")
@@ -392,7 +399,7 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
                 end = Number(fields.get("end"))
               if (start >= end) {
                 const input = e.currentTarget.elements.namedItem("end") as HTMLInputElement
-                input.setCustomValidity("结束时间应晚于开始时间")
+                input.setCustomValidity(t("结束时间应晚于开始时间"))
                 input.reportValidity()
                 return
               }
@@ -403,7 +410,7 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
           >
             <div className="row fields">
               <label>
-                开始（秒）
+                {t("开始（秒）")}
                 <input
                   type="number"
                   name="start"
@@ -415,7 +422,7 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
                 />
               </label>
               <label>
-                结束（秒）
+                {t("结束（秒）")}
                 <input
                   type="number"
                   name="end"
@@ -429,9 +436,9 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
             </div>
             <div className="actions">
               <button type="button" className="secondary" onClick={() => setRange(false)}>
-                取消
+                {t("取消")}
               </button>
-              <button className="primary">选择片段</button>
+              <button className="primary">{t("选择片段")}</button>
             </div>
           </form>
         </Modal>
@@ -439,8 +446,8 @@ export function Timeline({ clip, busy, undo, redo, step, edit, fail, audio, onPl
       <div className="hint">
         <MousePointer2 />
         {selection
-          ? "已选择 " + time(a, true) + " – " + time(b, true) + " · 单击取消选择"
-          : "拖动波形选择片段，双击全选"}
+          ? t("已选择 {start} – {end} · 单击取消选择", { start: time(a, true), end: time(b, true) })
+          : t("拖动波形选择片段，双击全选")}
       </div>
     </section>
   )

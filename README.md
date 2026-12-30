@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 Sonora is a local speech studio for macOS. Turn a script into speech, record a voice sample, and edit the result on a waveform. The desktop app and the `sonora` command share one [NeuTTS Mini 1](https://github.com/neuphonic/neutts) model and voice library.
 
-**Platform** · Apple silicon, macOS 14 or later. The interface is in Simplified Chinese. Windows support is in development.
+**Platform** · Apple silicon, macOS 14 or later. The interface supports English and Simplified Chinese. Windows support is in development.
 
 **Offline use** · A full build includes the model, 20 preset voices, the voice encoder and the Japanese dictionary. Once you have the app, you can work offline without installing Python, signing in or downloading weights.
 
@@ -12,9 +12,11 @@ Sonora is a local speech studio for macOS. Turn a script into speech, record a v
 
 Move `Sonora.app` to its permanent location before opening it. Sonora creates a sample project on first launch.
 
-1. **Write or import a script.** Paste up to 2,000 characters into the studio or open a UTF-8 text or Markdown file. Preview voices in the voice library (声音库). The model supports Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese and Italian.
-2. **Choose a voice.** Use a preset or open voice cloning (克隆声音). Read the displayed passage into your microphone, or import a WAV, FLAC or AIFF file with an exact transcript. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
-3. **Generate and review.** Adjust speed and volume, generate a take, then drag across the waveform to audition a selection. Trim, cut, mute or apply fades. Compare takes in generation history (生成历史) and export 24 kHz, 16-bit mono WAV.
+**App language** · Sonora follows the system language by default. Choose **Settings → App Language** (设置 → 界面语言) to switch between English and Simplified Chinese. The change takes effect immediately and is saved for future launches. It also localizes CLI help and errors. Existing scripts, voices and speech languages stay unchanged.
+
+1. **Write or import a script.** Paste up to 2,000 characters into the studio or open a UTF-8 text or Markdown file. Preview voices in the Voice Library. The model supports Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese and Italian.
+2. **Choose a voice.** Use a preset or open Voice Cloning. Read the displayed passage into your microphone, or import a WAV, FLAC or AIFF file with an exact transcript. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
+3. **Generate and review.** Adjust speed and volume, generate a take, then drag across the waveform to audition a selection. Trim, cut, mute or apply fades. Compare takes in History and export 24 kHz, 16-bit mono WAV.
 
 Sonora stores projects, edits, voice profiles and inference caches in `~/Library/Application Support/Sonora`. Cloning keeps the encoded voice, name, transcript and language locally. Sonora does not upload recordings.
 
@@ -30,7 +32,7 @@ Sonora stores projects, edits, voice profiles and inference caches in `~/Library
 
 ## CLI and agent skill
 
-Select **设置 → 命令行 → 安装 CLI** to create a per-user `sonora` command. Adding its directory to PATH is optional. Open a new terminal after changing PATH. If you move the app, open it at its new location and select **修复关联** to repair the command.
+Select **Settings → Command Line → Install CLI** to create a per-user `sonora` command. Adding its directory to PATH is optional. Open a new terminal after changing PATH. If you move the app, open it at its new location and select **Repair Link** to repair the command.
 
 | Platform | Command location | Optional PATH change |
 | --- | --- | --- |
@@ -55,7 +57,7 @@ sonora clone --name "Narrator" --audio reference.wav --transcript "These are the
 
 Use `sonora --help` for details. Successful commands return JSON. Errors go to stderr with a nonzero exit code. Existing output files are protected unless you pass `--force`.
 
-Install or update the bundled [sonora-tts skill](skills/sonora-tts/SKILL.md) in **设置 → 技能**. Its default location is `~/.agents/skills/sonora-tts`. You can choose another parent directory. Updates preserve local edits.
+Install or update the bundled [sonora-tts skill](skills/sonora-tts/SKILL.md) in **Settings → Skill**. Its default location is `~/.agents/skills/sonora-tts`. You can choose another parent directory. Updates preserve local edits.
 
 ## Build from source
 
@@ -105,4 +107,4 @@ For a UI preview without model access, run `npm run build:ui` followed by `.venv
 
 ## License
 
-Sonora's original source code and documentation are available under the [MIT License](LICENSE). NeuTTS, the model, stock voices and third-party dependencies retain their own licenses. Review the [NeuTTS Open License](https://github.com/neuphonic/neutts/blob/main/LICENSE) and [voice credits](https://github.com/neuphonic/neutts/blob/main/neutts/voices/VOICES.md) before redistribution or commercial use. The app includes license notices in **设置 → 语音模型**.
+Sonora's original source code and documentation are available under the [MIT License](LICENSE). NeuTTS, the model, stock voices and third-party dependencies retain their own licenses. Review the [NeuTTS Open License](https://github.com/neuphonic/neutts/blob/main/LICENSE) and [voice credits](https://github.com/neuphonic/neutts/blob/main/neutts/voices/VOICES.md) before redistribution or commercial use. The app includes license notices in **Settings → Model**.

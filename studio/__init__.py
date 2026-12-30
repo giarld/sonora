@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "build" / "assets"
 MAC = sys.platform == "darwin"

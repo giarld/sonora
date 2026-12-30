@@ -1,3 +1,4 @@
+import { useText } from "./i18n"
 import { useEffect, useRef, type ReactNode, type ComponentProps } from "react"
 import { X, LoaderCircle } from "lucide-react"
 import type { Voice } from "./bridge"
@@ -39,6 +40,7 @@ export function Modal({
   wide?: boolean
   busy?: boolean
 }) {
+  const t = useText()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current!
@@ -61,7 +63,7 @@ export function Modal({
       <div className="modal-inner">
         <div className="row modal-head">
           <h2>{title}</h2>
-          <IconButton label="关闭" disabled={busy} onClick={close}>
+          <IconButton label={t("关闭")} disabled={busy} onClick={close}>
             <X />
           </IconButton>
         </div>

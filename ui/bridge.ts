@@ -1,4 +1,6 @@
-export const languages: Record<string, string> = {
+import { translator, type Interface, type Message, type Preference, type Translate } from "./i18n"
+
+export const languages: Record<string, Message> = {
   zh: "中文",
   en: "英语",
   ja: "日语",
@@ -20,7 +22,7 @@ export const phrases: Record<string, string> = {
   pt: "Olá. Espero que tenha um bom dia.",
   it: "Ciao. Ti auguro una buona giornata.",
 }
-export const kinds = { system: "系统", mini: "NeuTTS", clone: "克隆" }
+export const kinds = { system: "系统", mini: "NeuTTS", clone: "克隆" } as const
 export type Voice = { id: string; name: string; lang: string; kind: keyof typeof kinds; locale?: string }
 export type Clip = { id: string; seconds: number }
 export type Draft = { text: string; voice: string; lang: string; speed: number; volume: number }
@@ -37,10 +39,18 @@ type Cli = {
   warning?: string
 }
 type Skill = { path: string; installed: boolean; current: boolean }
-export type Info = { version: string; voices: Voice[]; model: Model; cli: Cli; skill: Skill }
+export type Info = {
+  version: string
+  voices: Voice[]
+  model: Model
+  cli: Cli
+  skill: Skill
+  interface: Interface
+}
 export type Recording = { audio: string; name: string; seconds: number }
 interface Bridge {
   boot(): Promise<Info & { workspace: Workspace | null }>
+  set_language(preference: Preference): Promise<Interface>
   save(workspace: Workspace, revision: number): Promise<void>
   voices(): Promise<Voice[]>
   generate(text: string, voice: string, lang: string, speed: number, volume: number): Promise<Clip>
@@ -73,22 +83,23 @@ export const api = () => window.pywebview.api
 let revision = 0
 export const save = (ws: Workspace) => api().save(ws, ++revision)
 export const id = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (v) => v.toString(16)).join("")
-export const voiceLabel = (v: Voice) =>
-  (
-    ({
-      "zh-CN": "普通话",
-      "zh-TW": "台湾普通话",
-      "zh-HK": "粤语",
-      "en-US": "美式英语",
-      "en-GB": "英式英语",
-    }) as Record<string, string>
-  )[v.locale || ""] || languages[v.lang]
-export function newProject(v: Voice, title = "未命名项目", text = ""): Project {
+const accents: Record<string, Message> = {
+  "zh-CN": "普通话",
+  "zh-TW": "台湾普通话",
+  "zh-HK": "粤语",
+  "en-US": "美式英语",
+  "en-GB": "英式英语",
+}
+export const voiceLabel = (v: Voice, t: Translate) => t(accents[v.locale || ""] || languages[v.lang])
+export function newProject(v: Voice, title: string, text = ""): Project {
   return { id: id(), title, text, voice: v.id, lang: v.lang, speed: 1, volume: 1, takes: [], active: "" }
 }
 export function defaultVoice(info: Info) {
+  const lang = info.interface.language
   return (
-    info.voices.find((v) => (info.model.ready ? v.id === "lin" : v.kind === "system" && v.lang === "zh")) ||
+    info.voices.find((v) =>
+      info.model.ready ? v.id === (lang === "zh" ? "lin" : "nora") : v.kind === "system" && v.lang === lang,
+    ) ||
     info.voices.find((v) => v.kind === "system") ||
     info.voices[0]
   )
@@ -102,7 +113,13 @@ export function initial(info: Info): Workspace {
           "晨间电台 · 开场白",
           "早上好，欢迎收听今天的晨间电台。\n\n窗外的城市刚刚醒来，阳光穿过树梢，落在还带着露水的草地上。\n\n给自己倒一杯热咖啡，和我一起，慢慢开启新的一天。",
         )
-      : newProject(v, "声音示例", phrases[v.lang])
+      : v.lang === "en"
+        ? newProject(
+            v,
+            "Morning Radio · Opening",
+            "Good morning, and welcome to Morning Radio.\n\nThe city is just waking up. Sunlight filters through the trees, and there's still dew on the grass.\n\nPour yourself a cup of coffee and ease into the day with me.",
+          )
+        : newProject(v, translator(info.interface.language)("声音示例"), phrases[v.lang])
   return { current: project.id, projects: [project] }
 }
 export function time(n: number, precise = false) {

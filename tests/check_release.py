@@ -57,6 +57,13 @@ def check(app, temp):
         return path
 
     assert info.get("NSMicrophoneUsageDescription")
+    assert set(info["CFBundleLocalizations"]) == {"en", "zh-Hans"}
+    for language in info["CFBundleLocalizations"]:
+        strings = app / f"Contents/Resources/{language}.lproj/InfoPlist.strings"
+        subprocess.run(["plutil", "-lint", strings], check=True)
+    for preference, expected in (("en", "Local speech studio"), ("zh", "本地语音工作室")):
+        (temp / "interface.json").write_text(json.dumps({"preference": preference}))
+        assert expected in subprocess.check_output([binary, "--help"], env=env, text=True)
     assert any((app / "Contents/Frameworks/AVFoundation").glob("_AVFoundation*.so"))
     state = cli("status")
     assert all(state[k] for k in ("ready", "encoder", "japanese"))

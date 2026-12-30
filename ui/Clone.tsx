@@ -1,3 +1,4 @@
+import { useText } from "./i18n"
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronRight, FileAudio2, Mic, RotateCcw, Square, Trash2 } from "lucide-react"
 import { api, id, time, type Info, type Recording } from "./bridge"
@@ -25,6 +26,7 @@ type Props = {
 }
 
 export function Clone({ info, initialLang, close, done, settings }: Props) {
+  const t = useText()
   const mac = info.cli.platform === "mac"
   const [live, setLive] = useState(mac)
   const [name, setName] = useState(""),
@@ -92,7 +94,7 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
         if (active) await api().mic_cancel(key)
         return
       }
-      if (!active) throw new Error("录音已取消，请重试")
+      if (!active) throw new Error(t("录音已取消，请重试"))
       setTake(undefined)
       setPhase("recording")
     } catch (e) {
@@ -165,32 +167,32 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
   }
 
   return (
-    <Modal title="克隆声音" close={close} busy={busy} wide>
+    <Modal title={t("克隆声音")} close={close} busy={busy} wide>
       <fieldset disabled={busy} className="clone">
         {mac && (
           <div className="tabs">
             <button disabled={locked} aria-pressed={live} onClick={() => switchMode(true)}>
               <Mic />
-              现场录音
+              {t("现场录音")}
             </button>
             <button disabled={locked} aria-pressed={!live} onClick={() => switchMode(false)}>
               <FileAudio2 />
-              导入录音
+              {t("导入录音")}
             </button>
           </div>
         )}
         <div className="row fields">
           <label className="grow">
-            音色名称
+            {t("音色名称")}
             <input
               maxLength={48}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="例如，我的旁白"
+              placeholder={t("例如，我的旁白")}
             />
           </label>
           <label>
-            录音语言
+            {t("录音语言")}
             <select
               value={lang}
               disabled={locked}
@@ -208,8 +210,8 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
         {live ? (
           <div className={"mic-card " + (phase === "recording" ? "is-live" : "")}>
             <div className="row">
-              <strong>请自然、完整地朗读以下文字</strong>
-              <small>建议 5–8 秒</small>
+              <strong>{t("请自然、完整地朗读以下文字")}</strong>
+              <small>{t("建议 5–8 秒")}</small>
             </div>
             <p className="prompt" lang={lang}>
               {text}
@@ -219,12 +221,12 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
                 <>
                   <button className="red primary" onClick={finish}>
                     <Square fill="currentColor" />
-                    停止录音
+                    {t("停止录音")}
                   </button>
                   <div
                     className="input-meter"
                     role="meter"
-                    aria-label="麦克风电平"
+                    aria-label={t("麦克风电平")}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(meter.level * 100)}
@@ -238,21 +240,21 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
               ) : locked ? (
                 <span role="status" className="mic-status">
                   <Spinner />
-                  {phase === "starting" ? "正在请求麦克风权限…" : "正在处理录音…"}
+                  {phase === "starting" ? t("正在请求麦克风权限…") : t("正在处理录音…")}
                 </span>
               ) : (
                 <>
                   <button className="secondary record-now" onClick={start}>
                     {take ? <RotateCcw /> : <i />}
-                    {take ? "重新录音" : "开始录音"}
+                    {take ? t("重新录音") : t("开始录音")}
                   </button>
                   {take ? (
                     <span className="mic-status">
                       <Check />
-                      已录制 {take.seconds.toFixed(1)} 秒
+                      {t("已录制 {duration} 秒", { duration: take.seconds.toFixed(1) })}
                     </span>
                   ) : (
-                    <small>读完后点击停止，最长 20 秒</small>
+                    <small>{t("读完后点击停止，最长 20 秒")}</small>
                   )}
                 </>
               )}
@@ -260,10 +262,10 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
           </div>
         ) : (
           <>
-            <p>选择清晰、无背景音乐的单人录音，建议 5–8 秒，最长 20 秒。</p>
+            <p>{t("选择清晰、无背景音乐的单人录音，建议 5–8 秒，最长 20 秒。")}</p>
             <button className="filebox" onClick={choose}>
               <FileAudio2 />
-              {file ? file.name + " · " + time(file.seconds, true) : "选择录音 · WAV / FLAC / AIFF"}
+              {file ? file.name + " · " + time(file.seconds, true) : t("选择录音 · WAV / FLAC / AIFF")}
             </button>
           </>
         )}
@@ -272,11 +274,11 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
             <audio
               ref={player}
               controls
-              aria-label="回放参考录音"
+              aria-label={t("回放参考录音")}
               src={"data:audio/wav;base64," + captured.audio}
             />
             <IconButton
-              label="移除本次录音"
+              label={t("移除本次录音")}
               onClick={() => {
                 player.current?.pause()
                 if (live) setTake(undefined)
@@ -291,12 +293,12 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
         )}
         {!live && (
           <label className="transcript">
-            逐字稿
+            {t("逐字稿")}
             <textarea
               maxLength={600}
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
-              placeholder="输入录音中说出的完整内容"
+              placeholder={t("输入录音中说出的完整内容")}
             />
           </label>
         )}
@@ -308,17 +310,17 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
             disabled={locked}
             onChange={(e) => setConsent(e.target.checked)}
           />
-          我确认{live ? "已按上文朗读，" : ""}这是我本人或已获授权的声音
+          {live ? t("我确认已按上文朗读，这是我本人或已获授权的声音") : t("我确认这是我本人或已获授权的声音")}
         </label>
         {!ready && (
           <button className="link" onClick={settings}>
-            查看内置模型状态 <ChevronRight />
+            {t("查看内置模型状态")} <ChevronRight />
           </button>
         )}
         <div className="actions">
-          <small className="left">仅在本机处理，不保留原始录音</small>
+          <small className="left">{t("仅在本机处理，不保留原始录音")}</small>
           <button className="secondary" onClick={close}>
-            取消
+            {t("取消")}
           </button>
           <button
             className="primary"
@@ -326,7 +328,7 @@ export function Clone({ info, initialLang, close, done, settings }: Props) {
             onClick={create}
           >
             {busy ? <Spinner /> : <Mic />}
-            {busy ? "正在克隆" : "克隆并使用"}
+            {busy ? t("正在克隆") : t("克隆并使用")}
           </button>
         </div>
       </fieldset>

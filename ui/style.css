@@ -431,9 +431,6 @@ header {
   padding: 0 7px;
   gap: 6px;
 }
-.script button {
-  margin-right: -6px;
-}
 .script button svg,
 .tools button svg {
   width: 16px;
@@ -462,9 +459,6 @@ header {
   justify-content: space-between;
   gap: 10px;
   padding: 19px 20px 20px;
-}
-.params > .row .icon {
-  margin-right: -6px;
 }
 .selector,
 .item,
@@ -1294,4 +1288,51 @@ dialog audio {
 }
 .clone [role="alert"] {
   color: var(--red);
+}
+
+.app-language {
+  margin: 0 0 18px;
+}
+dialog .app-language label[for] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.app-language svg {
+  color: var(--blue);
+}
+dialog .app-language select {
+  padding: 5px 9px;
+  min-width: 150px;
+}
+.selector .grow .grow,
+.selector small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.selector small {
+  white-space: normal;
+  line-height: 1.35;
+}
+.shell:lang(en) .top {
+  grid-template-columns: minmax(0, 1fr) clamp(306px, 33%, 340px);
+}
+.shell:lang(en) .generate {
+  gap: 6px;
+  font-size: 14px;
+  padding-inline: 8px;
+}
+.shell:lang(en) .model {
+  gap: 8px;
+}
+.shell:lang(en) .script textarea {
+  line-height: 1.65;
+  letter-spacing: normal;
+}
+.clone .check input {
+  flex: none;
+}
+.clone:lang(en) .actions small {
+  max-width: 220px;
 }

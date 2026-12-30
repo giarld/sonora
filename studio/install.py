@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import MAC, ROOT, WINDOWS, atomic, read_json, write_json
+from .i18n import t
 
 SKILL = "sonora-tts"
 SKILL_SOURCE = ROOT / "skills" / SKILL / "SKILL.md"
@@ -32,14 +33,21 @@ def install_skill(base):
     folder = base / SKILL
     path, meta = folder / "SKILL.md", folder / ".sonora.json"
     if folder.is_symlink() or path.is_symlink() or meta.is_symlink():
-        raise ValueError("目标为符号链接，请改选目录")
+        raise ValueError(
+            t("目标为符号链接，请改选目录", "This location is a symbolic link. Choose another folder.")
+        )
     content = SKILL_SOURCE.read_bytes()
     if path.exists():
         current = path.read_bytes()
         if current != content and hashlib.sha256(current).hexdigest() != read_json(meta, {}).get(
             "sha256"
         ):
-            raise ValueError("已有同名技能或本地修改，已保留原文件。请先备份或选择其他目录")
+            raise ValueError(
+                t(
+                    "已有同名技能或本地修改，已保留原文件。请先备份或选择其他目录",
+                    "An existing skill or local changes were found. Your files were kept. Back them up or choose another folder.",
+                )
+            )
     atomic(path, content)
     write_json(meta, {"sha256": hashlib.sha256(content).hexdigest()})
     return skill_state(base)
@@ -67,7 +75,12 @@ def add_windows_path():
 
     directory = str(LAUNCHER.parent)
     if ";" in directory:
-        raise ValueError("命令目录包含分号，无法加入 PATH")
+        raise ValueError(
+            t(
+                "命令目录包含分号，无法加入 PATH",
+                "The command directory contains a semicolon and cannot be added to PATH.",
+            )
+        )
     with winreg.OpenKey(
         winreg.HKEY_CURRENT_USER,
         "Environment",
@@ -152,9 +165,16 @@ def cli_state():
 def install_cli(add_profile=False):
     current = cli_state()
     if not current["packaged"]:
-        raise ValueError("请从打包后的 Sonora 应用安装 CLI")
+        raise ValueError(
+            t("请从打包后的 Sonora 应用安装 CLI", "Install the CLI from the packaged Sonora app.")
+        )
     if current["state"] == "conflict":
-        raise ValueError("命令位置已被占用或无法读取，未覆盖已有文件")
+        raise ValueError(
+            t(
+                "命令位置已被占用或无法读取，未覆盖已有文件",
+                "The command path is in use or unreadable. Existing files were kept.",
+            )
+        )
     if WINDOWS:
         stub = WINDOWS_STUB.read_bytes()
         if not LAUNCHER.exists() or LAUNCHER.read_bytes() != stub:
@@ -165,7 +185,12 @@ def install_cli(add_profile=False):
         LAUNCHER.chmod(0o755)
     result = cli_state()
     if not result["installed"]:
-        raise ValueError("无法验证 sonora 命令，请检查目录权限")
+        raise ValueError(
+            t(
+                "无法验证 sonora 命令，请检查目录权限",
+                "Couldn’t verify the sonora command. Check directory permissions.",
+            )
+        )
     if add_profile:
         try:
             if WINDOWS:
@@ -173,5 +198,8 @@ def install_cli(add_profile=False):
             else:
                 add_mac_path()
         except (OSError, ValueError) as exc:
-            result["warning"] = f"已安装 CLI，但未能配置 PATH。{exc}"
+            result["warning"] = t(
+                f"已安装 CLI，但未能配置 PATH。{exc}",
+                f"CLI installed, but PATH could not be updated. {exc}",
+            )
     return result

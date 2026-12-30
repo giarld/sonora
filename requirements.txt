@@ -1,5 +1,5 @@
 neutts==2.1.0
-pywebview>=6.0,<7
+pywebview>=6.1,<7
 numpy>=2,<3
 soundfile>=0.13,<1
 huggingface_hub>=1,<2

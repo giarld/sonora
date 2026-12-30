@@ -1,3 +1,4 @@
+import { TextContext, translator } from "./i18n"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
@@ -69,6 +70,10 @@ function draftChanged(p: Project, draft: Draft) {
 
 function App({ data, first }: { data: Info & { workspace: Workspace | null }; first: boolean }) {
   const [info, setInfo] = useState<Info>(data)
+  const t = translator(info.interface.language)
+  useEffect(() => {
+    document.documentElement.lang = info.interface.language === "zh" ? "zh-CN" : "en"
+  }, [info.interface.language])
   const [ws, setWs] = useState<Workspace>(() => data.workspace || initial(data))
   const [screen, show] = useState<Screen>(""),
     [sidebar, toggleSidebar] = useState(true)
@@ -187,7 +192,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
   async function exportClip(c?: Clip, title = p.title) {
     if (!c) return
     try {
-      if (await api().export(c.id, title)) setNote("音频已导出")
+      if (await api().export(c.id, title)) setNote(t("音频已导出"))
     } catch (e) {
       fail(e)
     }
@@ -200,12 +205,12 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
   const pending = useRef<string[]>([])
   function commit() {
     if (screen === "new") {
-      const project = newProject(v || defaultVoice(info), name.trim() || "未命名项目")
+      const project = newProject(v || defaultVoice(info), name.trim() || t("未命名项目"))
       setWs({ projects: [project, ...ws.projects], current: project.id })
     } else if (screen === "rename" && name.trim()) patch({ title: name.trim() }, target?.id)
     else if (screen === "delete" && target) {
       const projects = ws.projects.filter((it) => it.id !== target.id)
-      if (!projects.length) projects.push(newProject(defaultVoice(info)))
+      if (!projects.length) projects.push(newProject(defaultVoice(info), t("未命名项目")))
       pending.current.push(...target.takes.flatMap((t) => t.clips.map((c) => c.id)))
       setWs({ projects, current: target.id === p.id ? projects[0].id : p.id })
     }
@@ -278,7 +283,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
       {!err && <CircleCheck />}
       <span>{err || note}</span>
       <IconButton
-        label="关闭提示"
+        label={t("关闭提示")}
         onClick={() => {
           setError("")
           setNote("")
@@ -288,7 +293,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
       </IconButton>
     </div>
   )
-  return (
+  const content = (
     <div className={"shell " + (sidebar ? "" : "collapsed ") + (mac ? "mac" : "win")}>
       {sidebar && (
         <aside>
@@ -299,25 +304,25 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
           <nav>
             <button className="current" aria-current="page" onClick={close}>
               <AudioLines />
-              创作台
+              {t("创作台")}
             </button>
             <button onClick={() => open("voices")}>
               <BookAudio />
-              声音库
+              {t("声音库")}
             </button>
             <button onClick={() => open("clone")}>
               <Mic />
-              声音克隆
+              {t("声音克隆")}
             </button>
             <button onClick={() => open("history")}>
               <History />
-              生成历史
+              {t("生成历史")}
             </button>
           </nav>
           <div className="divider" />
           <div className="row section-title">
-            最近项目
-            <IconButton label="新建项目" disabled={!!busy} onClick={() => nameDialog("new")}>
+            {t("最近项目")}
+            <IconButton label={t("新建项目")} disabled={!!busy} onClick={() => nameDialog("new")}>
               <Plus />
             </IconButton>
           </div>
@@ -329,7 +334,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                   <span>{it.title}</span>
                 </button>
                 <IconButton
-                  label={"管理 " + it.title}
+                  label={t("管理项目 {name}", { name: it.title })}
                   disabled={!!busy}
                   onClick={() => nameDialog("rename", it)}
                 >
@@ -342,13 +347,14 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
             <button className="model" onClick={() => open("settings")}>
               <i className={info.model.ready ? "live" : ""} />
               <div>
-                NeuTTS Mini 1<small>{info.model.ready ? "本地模型已就绪" : "仅系统音色"}</small>
+                NeuTTS Mini 1<small>{info.model.ready ? t("本地模型已就绪") : t("仅系统音色")}</small>
               </div>
               <ChevronRight />
             </button>
             <button onClick={() => open("settings")}>
               <Gear />
-              设置<kbd>{mac ? "⌘" : "Ctrl"} ,</kbd>
+              {t("设置")}
+              <kbd>{mac ? "⌘" : "Ctrl"} ,</kbd>
             </button>
           </div>
         </aside>
@@ -356,28 +362,31 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
       <main>
         <header className="row">
           <div className="title">
-            <IconButton label={sidebar ? "隐藏侧边栏" : "显示侧边栏"} onClick={() => toggleSidebar(!sidebar)}>
+            <IconButton
+              label={sidebar ? t("隐藏侧边栏") : t("显示侧边栏")}
+              onClick={() => toggleSidebar(!sidebar)}
+            >
               <PanelLeft />
             </IconButton>
             <i />
-            <button title="重命名项目" onClick={() => nameDialog("rename")}>
+            <button title={t("重命名项目")} onClick={() => nameDialog("rename")}>
               <h1>{p.title}</h1>
               <Pencil />
             </button>
           </div>
           <div className="header-actions">
             {!sidebar && (
-              <IconButton label="设置" onClick={() => open("settings")}>
+              <IconButton label={t("设置")} onClick={() => open("settings")}>
                 <Gear />
               </IconButton>
             )}
             <button onClick={() => nameDialog("new")} disabled={!!busy}>
               <Plus />
-              新建项目
+              {t("新建项目")}
             </button>
             <button className="secondary" disabled={!clip || !!busy} onClick={() => exportClip(clip)}>
               <Share />
-              导出音频
+              {t("导出音频")}
             </button>
           </div>
         </header>
@@ -387,7 +396,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
               <div className="row">
                 <h2>
                   <FileText />
-                  配音文稿
+                  {t("配音文稿")}
                 </h2>
                 <button
                   className="import"
@@ -406,27 +415,27 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                   }}
                 >
                   <FileUp />
-                  导入文本
+                  {t("导入文本")}
                 </button>
               </div>
               <textarea
-                aria-label="配音文稿"
-                placeholder="输入文字，或导入 TXT 文稿…"
+                aria-label={t("配音文稿")}
+                placeholder={t("输入文字，或导入 TXT 文稿…")}
                 maxLength={2000}
                 spellCheck={false}
                 value={p.text}
                 onChange={(e) => patch({ text: e.target.value })}
               />
               <div className="row script-foot">
-                <span>{[...p.text].length} / 2,000 字</span>
+                <span>{t("{count} / 2,000 字", { count: [...p.text].length })}</span>
                 {take && draftChanged(p, take.draft) && (
-                  <span className="modified" title="当前文稿或声音设置已有变化，导出仍使用现有音轨">
-                    更改后尚未生成
+                  <span className="modified" title={t("当前文稿或声音设置已有变化，导出仍使用现有音轨")}>
+                    {t("更改后尚未生成")}
                   </span>
                 )}
                 <button disabled={!p.text} onClick={() => patch({ text: "" })}>
                   <Trash2 />
-                  清空
+                  {t("清空")}
                 </button>
               </div>
             </section>
@@ -434,9 +443,9 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
               <div className="row">
                 <h2>
                   <Settings2 />
-                  声音设置
+                  {t("声音设置")}
                 </h2>
-                <IconButton label="恢复默认语速与音量" onClick={() => patch({ speed: 1, volume: 1 })}>
+                <IconButton label={t("恢复默认语速与音量")} onClick={() => patch({ speed: 1, volume: 1 })}>
                   <RotateCcw />
                 </IconButton>
               </div>
@@ -448,34 +457,34 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                       <div className="grow">
                         {v.name}
                         <small>
-                          {voiceLabel(v)} · {kinds[v.kind]}音色
+                          {voiceLabel(v, t)} · {t(kinds[v.kind])}
                         </small>
                       </div>
                     </>
                   ) : (
-                    <div>请选择音色</div>
+                    <div>{t("请选择音色")}</div>
                   )}
                 </button>
                 {v && (
                   <IconButton
-                    label={previewKey === v.id ? "停止试听" : "试听音色"}
+                    label={previewKey === v.id ? t("停止试听") : t("试听音色")}
                     className="audition"
                     onClick={() => preview(v)}
                   >
                     {previewKey === v.id ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
                   </IconButton>
                 )}
-                <IconButton label="切换音色" onClick={() => open("voices")}>
+                <IconButton label={t("切换音色")} onClick={() => open("voices")}>
                   <ChevronDown />
                 </IconButton>
               </div>
               <label className="row language">
                 <span>
                   <Globe2 />
-                  语言
+                  {t("语言")}
                 </span>
                 <select
-                  aria-label="语言"
+                  aria-label={t("语言")}
                   value={p.lang}
                   onChange={(e) => {
                     const lang = e.target.value
@@ -499,7 +508,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                     <span className="row">
                       <span>
                         {speed ? <Wind /> : <Volume2 />}
-                        {speed ? "语速" : "音量"}
+                        {speed ? t("语速") : t("音量")}
                       </span>
                       <span className="number">
                         {speed ? p.speed.toFixed(2) + "×" : Math.round(p.volume * 100) + "%"}
@@ -523,7 +532,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                 onClick={generate}
               >
                 {busy === "generate" ? <Spinner /> : <AudioLines />}
-                {busy === "generate" ? "正在生成…" : need ? "查看模型状态" : "生成语音"}
+                {busy === "generate" ? t("正在生成…") : need ? t("查看模型状态") : t("生成语音")}
                 {!busy && <kbd>{mac ? "⌘ ↵" : "Ctrl ↵"}</kbd>}
               </button>
             </section>
@@ -565,7 +574,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
             const voices = await api().voices()
             setInfo({ ...info, voices })
             pick(voices.find((voice) => voice.id === key)!)
-            setNote("声音已添加到声音库")
+            setNote(t("声音已添加到声音库"))
           }}
         />
       )}
@@ -577,22 +586,25 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
         />
       )}
       {screen === "history" && (
-        <Modal title="生成历史" close={close} wide>
-          {!allTakes.length && <div className="empty">生成的音轨会出现在这里</div>}
+        <Modal title={t("生成历史")} close={close} wide>
+          {!allTakes.length && <div className="empty">{t("生成的音轨会出现在这里")}</div>}
           <div className="history">
-            {allTakes.map(({ project, take: t }) => (
-              <div className="item" key={t.id}>
+            {allTakes.map(({ project, take: entry }) => (
+              <div className="item" key={entry.id}>
                 <ListMusic />
-                <button disabled={!!busy} className="grow" onClick={() => switchProject(project, t)}>
+                <button disabled={!!busy} className="grow" onClick={() => switchProject(project, entry)}>
                   <strong>{project.title}</strong>
-                  <span>{t.draft.text}</span>
+                  <span>{entry.draft.text}</span>
                   <small>
-                    {new Date(t.created).toLocaleString()} ·{" "}
-                    {info.voices.find((voice) => voice.id === t.draft.voice)?.name || "原音色已删除"} ·{" "}
-                    {time(t.clips[t.index].seconds, true)}
+                    {new Date(entry.created).toLocaleString(info.interface.language)} ·{" "}
+                    {info.voices.find((voice) => voice.id === entry.draft.voice)?.name || t("原音色已删除")} ·{" "}
+                    {time(entry.clips[entry.index].seconds, true)}
                   </small>
                 </button>
-                <IconButton label="导出该版本" onClick={() => exportClip(t.clips[t.index], project.title)}>
+                <IconButton
+                  label={t("导出该版本")}
+                  onClick={() => exportClip(entry.clips[entry.index], project.title)}
+                >
                   <Share />
                 </IconButton>
               </div>
@@ -601,7 +613,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
         </Modal>
       )}
       {(screen === "new" || screen === "rename") && (
-        <Modal title={screen === "new" ? "新建项目" : "项目名称"} close={close}>
+        <Modal title={screen === "new" ? t("新建项目") : t("项目名称")} close={close}>
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -610,8 +622,8 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
           >
             <input
               autoFocus
-              aria-label="项目名称"
-              placeholder="未命名项目"
+              aria-label={t("项目名称")}
+              placeholder={t("未命名项目")}
               value={name}
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
@@ -625,14 +637,14 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                   onClick={() => open("delete")}
                 >
                   <Trash2 />
-                  删除项目
+                  {t("删除项目")}
                 </button>
               )}
               <button type="button" className="secondary" onClick={close}>
-                取消
+                {t("取消")}
               </button>
               <button className="primary" disabled={screen === "rename" && !name.trim()}>
-                {screen === "new" ? "创建" : "保存"}
+                {screen === "new" ? t("创建") : t("保存")}
               </button>
             </div>
           </form>
@@ -642,23 +654,23 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
         <Modal
           title={
             screen === "delete"
-              ? "删除项目？"
+              ? t("删除项目？")
               : screen === "removeVoice"
-                ? "删除克隆声音？"
-                : "替换当前文稿？"
+                ? t("删除克隆声音？")
+                : t("替换当前文稿？")
           }
           close={close}
         >
           <p>
             {screen === "delete"
-              ? "将永久删除「" + target?.title + "」和它的所有音轨版本。"
+              ? t("将永久删除「{name}」和它的所有音轨版本。", { name: target?.title ?? "" })
               : screen === "removeVoice"
-                ? "删除「" + removeV?.name + "」的声纹和逐字稿。已生成的音频将保留。"
-                : "导入的文本将替换当前文稿。已生成的音轨不受影响。"}
+                ? t("删除「{name}」的声纹和逐字稿。已生成的音频将保留。", { name: removeV?.name ?? "" })
+                : t("导入的文本将替换当前文稿。已生成的音轨不受影响。")}
           </p>
           <div className="actions">
             <button className="secondary" onClick={close}>
-              取消
+              {t("取消")}
             </button>
             <button
               className={"primary " + (screen === "replace" ? "" : "red")}
@@ -678,7 +690,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
                 }
               }}
             >
-              {screen === "replace" ? "替换文稿" : "删除"}
+              {screen === "replace" ? t("替换文稿") : t("删除")}
             </button>
           </div>
         </Modal>
@@ -688,6 +700,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
         : feedback}
     </div>
   )
+  return <TextContext.Provider value={t}>{content}</TextContext.Provider>
 }
 
 const root = createRoot(document.getElementById("root")!)
@@ -696,9 +709,10 @@ async function start() {
     const data = await api().boot()
     root.render(<App data={data} first={!data.workspace} />)
   } catch (e) {
+    const t = translator(document.documentElement.lang.startsWith("zh") ? "zh" : "en")
     root.render(
       <div className="empty" role="alert">
-        无法载入工作室 · {errorText(e)}
+        {t("无法载入工作室")} · {errorText(e)}
       </div>,
     )
   }

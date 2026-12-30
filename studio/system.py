@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import MAC, WINDOWS, audio
+from .i18n import t
 
 # Text and paths are JSON data, never interpolated into the command.
 SPEECH = r"""
@@ -41,8 +42,12 @@ def windows_speech(**kwargs):
     ).stdout.decode("utf-8-sig")
 
 
-@lru_cache
 def voices():
+    return _voices(t("zh", "en"))
+
+
+@lru_cache
+def _voices(language):
     result = []
     try:
         if MAC:
@@ -72,7 +77,7 @@ def voices():
         result.append(
             {
                 "id": "sys:" + name,
-                "name": names.get(name, name),
+                "name": names.get(name, name) if language == "zh" else name,
                 "lang": locale[:2],
                 "kind": "system",
                 "locale": locale.replace("_", "-"),

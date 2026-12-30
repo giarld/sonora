@@ -8,6 +8,9 @@ def main():
     os.environ["NEUTTS_TELEMETRY"] = "0"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["HF_HUB_OFFLINE"] = "1"
+    from studio import data_home, i18n
+
+    i18n.load(data_home())
     args = [a for a in sys.argv[1:] if not a.startswith("-psn_")]
     if args:
         from studio.cli import cli

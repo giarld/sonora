@@ -126,15 +126,26 @@ if MAC:
     app = destination / "Sonora.app"
     path = app / "Contents/Info.plist"
     plist = plistlib.loads(path.read_bytes())
+    microphone_messages = {
+        "en": "Sonora records the passage you read aloud to create a voice profile on this Mac.",
+        "zh-Hans": "用于录制你朗读的参考语音，在本机创建克隆音色。",
+    }
     plist.update(
         CFBundleShortVersionString=VERSION,
         CFBundleVersion=VERSION,
         LSMinimumSystemVersion="14.0",
-        CFBundleDevelopmentRegion="zh_CN",
-        NSMicrophoneUsageDescription="用于录制你朗读的参考语音，在本机创建克隆音色。",
+        CFBundleDevelopmentRegion="en",
+        CFBundleLocalizations=list(microphone_messages),
+        NSMicrophoneUsageDescription=microphone_messages["en"],
         NSHighResolutionCapable=True,
     )
     path.write_bytes(plistlib.dumps(plist))
+    for locale, message in microphone_messages.items():
+        directory = app / "Contents/Resources" / f"{locale}.lproj"
+        directory.mkdir(exist_ok=True)
+        (directory / "InfoPlist.strings").write_text(
+            f'"NSMicrophoneUsageDescription" = "{message}";\n', encoding="utf-16"
+        )
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     binary = app / "Contents/MacOS/Sonora"
