@@ -301,9 +301,58 @@ nav button.current:hover:not(:disabled) {
   margin-top: 12px;
 }
 .sidebar-foot kbd,
+.github svg:last-child,
 .model svg {
   margin-left: auto;
   color: var(--gray);
+}
+.sidebar-foot .github svg:last-child {
+  width: 14px;
+  height: 14px;
+}
+.version {
+  margin: 3px 6px 0;
+  padding: 10px 0 0 7px;
+  border-top: 1px solid var(--border);
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--gray);
+  font-variant-numeric: tabular-nums;
+}
+.version .update-button {
+  margin-left: auto;
+  max-width: 100%;
+}
+.version:lang(en) .lucide-refresh-cw,
+.version:lang(en) .lucide-download {
+  display: none;
+}
+.update-button {
+  color: var(--soft);
+  padding: 4px 7px;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  border-radius: 7px;
+}
+.update-button svg {
+  width: 13px;
+  height: 13px;
+}
+.update-button.available {
+  color: var(--blue);
+  background: var(--select);
+  font-weight: 550;
+  transition: none;
+}
+.update-button.available:hover {
+  background: var(--wave);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.update-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sidebar-foot .model {
   font-size: 13px;
@@ -971,6 +1020,27 @@ dialog audio {
   padding-top: 15px;
   margin-top: 20px;
 }
+.about > div {
+  margin: 0 auto 0 10px;
+}
+.release-info {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.release-info .link {
+  font-size: 13px;
+}
+.download-progress {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 20px;
+}
+.download-progress progress {
+  flex: 1;
+  accent-color: var(--blue);
+}
 .voice-search {
   gap: 10px;
   margin: 16px 0 7px;
@@ -1074,6 +1144,14 @@ dialog audio {
   }
   .sidebar-foot .model {
     padding-inline: 10px;
+  }
+  .version {
+    margin-inline: 2px;
+    padding-left: 3px;
+  }
+  .version .update-button {
+    padding-inline: 4px;
+    font-size: 11.5px;
   }
 }
 @media (max-height: 746px) {

@@ -9,9 +9,11 @@ import {
   ChevronRight,
   CircleCheck,
   Ellipsis,
+  ExternalLink,
   FileText,
   FileUp,
   Folder,
+  Github,
   Globe2,
   History,
   ListMusic,
@@ -52,9 +54,20 @@ import { IconButton, Modal, Orb, Spinner, errorText } from "./common"
 import { Clone } from "./Clone"
 import { Voices, Settings, LanguageOptions } from "./Dialogs"
 import { Timeline } from "./Timeline"
+import { UpdateButton, UpdateDialog, useUpdates } from "./Updates"
 
 type Screen =
-  "" | "settings" | "voices" | "history" | "clone" | "new" | "rename" | "delete" | "removeVoice" | "replace"
+  | ""
+  | "settings"
+  | "update"
+  | "voices"
+  | "history"
+  | "clone"
+  | "new"
+  | "rename"
+  | "delete"
+  | "removeVoice"
+  | "replace"
 let previewAudio: HTMLAudioElement | undefined
 let previewId = 0
 
@@ -71,6 +84,7 @@ function draftChanged(p: Project, draft: Draft) {
 function App({ data, first }: { data: Info & { workspace: Workspace | null }; first: boolean }) {
   const [info, setInfo] = useState<Info>(data)
   const t = translator(info.interface.language)
+  const updates = useUpdates(t)
   useEffect(() => {
     document.documentElement.lang = info.interface.language === "zh" ? "zh-CN" : "en"
   }, [info.interface.language])
@@ -278,6 +292,7 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
     }
   })
   const need = v && notReady(v, p.lang)
+  const updateButton = <UpdateButton updates={updates} open={() => open("update")} />
   const feedback = (err || note) && (
     <div className={"toast " + (err ? "error" : "")} role={err ? "alert" : "status"}>
       {!err && <CircleCheck />}
@@ -351,11 +366,24 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
               </div>
               <ChevronRight />
             </button>
+            <button
+              className="github"
+              title={t("在 GitHub 上查看 Sonora")}
+              onClick={() => api().github(false).catch(fail)}
+            >
+              <Github />
+              GitHub
+              <ExternalLink />
+            </button>
             <button onClick={() => open("settings")}>
               <Gear />
               {t("设置")}
               <kbd>{mac ? "⌘" : "Ctrl"} ,</kbd>
             </button>
+            <div className="row version" aria-live="polite">
+              <span>v{info.version}</span>
+              {updateButton}
+            </div>
           </div>
         </aside>
       )}
@@ -581,10 +609,12 @@ function App({ data, first }: { data: Info & { workspace: Workspace | null }; fi
       {screen === "settings" && (
         <Settings
           info={info}
+          updateButton={updateButton}
           close={close}
           update={(changes) => setInfo((old) => ({ ...old, ...changes }))}
         />
       )}
+      {screen === "update" && <UpdateDialog updates={updates} version={info.version} close={close} />}
       {screen === "history" && (
         <Modal title={t("生成历史")} close={close} wide>
           {!allTakes.length && <div className="empty">{t("生成的音轨会出现在这里")}</div>}

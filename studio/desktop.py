@@ -14,6 +14,7 @@ from . import ASSETS, MAC, VERSION, atomic, audio, i18n, install, read_json, wri
 from .engine import Engine
 from .i18n import t
 from .microphone import Microphone
+from .updates import GITHUB, Updater
 
 LIMIT = 768 * 1024
 
@@ -34,6 +35,7 @@ class Bridge:
         self._prefs = self._home / "skill-folder.json"
         self._skills = Path(read_json(self._prefs, {}).get("path", Path.home() / ".agents/skills"))
         self._mic = Microphone()
+        self._updates = Updater(self._home)
         self._save_lock = threading.Lock()
         self._revision = -1
 
@@ -192,6 +194,27 @@ class Bridge:
     def website(self):
         webbrowser.open("https://github.com/neuphonic/neutts")
 
+    def github(self, release):
+        latest = self._updates.release
+        url = f"{GITHUB}/releases/tag/{latest.tag}" if release and latest else GITHUB
+        if not webbrowser.open(url):
+            raise RuntimeError(t("无法打开浏览器", "Couldn’t open the browser."))
+
+    def check_update(self):
+        return self._updates.check()
+
+    def download_update(self, tag):
+        return self._updates.download(tag)
+
+    def update_progress(self):
+        return self._updates.downloaded
+
+    def cancel_update(self):
+        self._updates.cancelled.set()
+
+    def open_update(self, tag):
+        return self._updates.open_installer(tag)
+
     def cli_state(self):
         return install.cli_state()
 
@@ -299,6 +322,7 @@ def start():
     )
     bridge._window = window
     window.events.closing += lambda: bridge._mic.cancel()
+    window.events.closing += bridge.cancel_update
     if MAC:
         # The web view fills the title bar. Keep its buttons and their icons out of window drags.
         webview.settings["DRAG_REGION_SELECTOR"] = (

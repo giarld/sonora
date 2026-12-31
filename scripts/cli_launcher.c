@@ -34,6 +34,11 @@ int main(void) {
     swprintf(command, CAP, L"\"%ls\"%ls", target, args);
     STARTUPINFOW startup = {0};
     startup.cb = sizeof(startup);
+    // Pass pipes and files explicitly to the windowed application.
+    startup.dwFlags = STARTF_USESTDHANDLES;
+    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+    startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
     PROCESS_INFORMATION child = {0};
     if (!CreateProcessW(target, command, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &child)) {
         fprintf(stderr, "Failed to launch Sonora (Windows error %lu).\n", GetLastError());

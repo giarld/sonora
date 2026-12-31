@@ -56,14 +56,13 @@ if WINDOWS:
 os.environ.setdefault("PYINSTALLER_CONFIG_DIR", str(ROOT / ".cache/pyinstaller"))
 flags = (
     [
-        "--windowed",
         "--osx-bundle-identifier",
         "app.sonora.studio",
         "--icon",
         str(ROOT / "build/sonora.icns"),
     ]
     if MAC
-    else ["--console", "--icon", str(ROOT / "build/sonora.ico")]
+    else ["--icon", str(ROOT / "build/sonora.ico")]
 )
 subprocess.run(
     [
@@ -72,6 +71,7 @@ subprocess.run(
         "PyInstaller",
         "--noconfirm",
         "--onedir",
+        "--windowed",
         "--name",
         "Sonora",
         "--specpath",

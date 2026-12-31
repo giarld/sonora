@@ -17,6 +17,8 @@ Sonora creates a sample project on first launch.
 
 **App language** · Sonora follows the system language by default. Choose **Settings → App Language** (设置 → 界面语言) to switch between English and Simplified Chinese. The change takes effect immediately and is saved for future launches. It also localizes CLI help and errors. Existing scripts, voices and speech languages stay unchanged.
 
+**Updates** · At startup, the desktop app checks GitHub for the latest stable Sonora release in the background. This check sends no scripts, recordings or voice profiles. You can still work offline. In the sidebar, **GitHub** opens the repository. Below **Settings**, you can see the installed version and check for updates. Select the new version, then **Download update**. Once Sonora verifies the SHA-256 checksum, select **Open installer**, quit Sonora and follow the installation instructions. The CLI skips update checks.
+
 1. **Write or import a script.** Paste up to 2,000 characters into the studio or open a UTF-8 text or Markdown file. Preview voices in the Voice Library. The model supports Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese and Italian.
 2. **Choose a voice.** Use a preset or open Voice Cloning. Import a WAV, FLAC or AIFF file with an exact transcript. On macOS you can also record the displayed passage directly. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
 3. **Generate and review.** Adjust speed and volume, generate a take, then drag across the waveform to audition a selection. Trim, cut, mute or apply fades. Compare takes in History and export 24 kHz, 16-bit mono WAV.

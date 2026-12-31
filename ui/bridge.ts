@@ -48,6 +48,8 @@ export type Info = {
   interface: Interface
 }
 export type Recording = { audio: string; name: string; seconds: number }
+export type UpdateCheck =
+  { status: "current" | "failed" } | { status: "available"; tag: string; filename: string; size: number }
 interface Bridge {
   boot(): Promise<Info & { workspace: Workspace | null }>
   set_language(preference: Preference): Promise<Interface>
@@ -68,6 +70,12 @@ interface Bridge {
   clone(name: string, transcript: string, lang: string, consent: boolean, audio: string): Promise<string>
   remove_clone(id: string): Promise<void>
   website(): Promise<void>
+  github(release: boolean): Promise<void>
+  check_update(): Promise<UpdateCheck>
+  download_update(tag: string): Promise<boolean>
+  update_progress(): Promise<number>
+  cancel_update(): Promise<void>
+  open_update(tag: string): Promise<boolean>
   notices(): Promise<string>
   cli_state(): Promise<Cli>
   install_cli(addPath: boolean): Promise<Cli>

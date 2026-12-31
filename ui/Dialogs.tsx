@@ -1,5 +1,5 @@
 import { useText, type Preference } from "./i18n"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import {
   Check,
   ExternalLink,
@@ -130,7 +130,12 @@ export function LanguageOptions() {
   )
 }
 
-export function Settings({ info, close, update }: Base & { update: (patch: Partial<Info>) => void }) {
+export function Settings({
+  info,
+  close,
+  update,
+  updateButton,
+}: Base & { update: (patch: Partial<Info>) => void; updateButton: ReactNode }) {
   const t = useText()
   const [tab, setTab] = useState("model")
   const [notices, setNotices] = useState(""),
@@ -360,6 +365,7 @@ export function Settings({ info, close, update }: Base & { update: (patch: Parti
         </div>
         <div className="row about">
           Sonora {info.version}
+          <div aria-live="polite">{updateButton}</div>
           <button className="link" onClick={() => api().website()}>
             {t("基于 NeuTTS")} <ExternalLink />
           </button>

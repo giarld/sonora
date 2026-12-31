@@ -5,10 +5,11 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, mock_open
 
 import pytest
 
+import main
 from studio import MAC, WINDOWS, install
 
 
@@ -27,6 +28,21 @@ def windows(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "winreg", registry)
     monkeypatch.setattr(ctypes, "windll", MagicMock(), raising=False)
     return launcher, registry
+
+
+@pytest.mark.parametrize("missing", ["stdout", "stderr"])
+def test_windows_cli_restores_only_missing_stream(windows, monkeypatch, missing):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(sys, missing, None)
+    terminal = mock_open()
+    monkeypatch.setattr(main, "open", terminal, raising=False)
+    out, err = sys.stdout, sys.stderr
+    with main.cli_output():
+        assert sys.stdout is (out or terminal.return_value)
+        assert sys.stderr is (err or terminal.return_value)
+    ctypes.windll.kernel32.AttachConsole.assert_called_once_with(-1)
+    assert terminal.call_args.args[0] == "CONOUT$"
+    assert sys.stdout is out and sys.stderr is err
 
 
 def test_windows_install_relocate_and_upgrade(windows, monkeypatch):
@@ -156,6 +172,8 @@ def test_windows_native_argument_and_exit_code(tmp_path, monkeypatch):
     assert Path(install.install_cli()["path"]) == launcher
     args = ["你好 & 100%!", 'with "quotes"', "a path\\", ""]
     script = "import sys, json; print(json.dumps(sys.argv[1:])); sys.exit(17)"
-    result = subprocess.run([launcher, "-c", script, *args], capture_output=True, cwd=tmp_path)
+    result = subprocess.run(
+        [launcher, "-c", script, *args], capture_output=True, cwd=tmp_path, check=False
+    )
     assert result.returncode == 17
     assert json.loads(result.stdout) == args

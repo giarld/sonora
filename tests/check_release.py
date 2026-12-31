@@ -74,18 +74,23 @@ def check_mac(app, temp, env, version):
 
 
 def check_windows(app, temp, env, version):
+    import pefile
+
     from studio import install
 
     executable = app / "Sonora.exe"
     internal = app / "_internal"
     stub = internal / "build/sonora-launcher.exe"
-    for path in (executable, stub, internal / "neutts/neutts.dll"):
-        with path.open("rb") as file:
-            file.seek(0x3C)
-            file.seek(int.from_bytes(file.read(4), "little"))
-            assert file.read(6) == b"PE\0\0\x64\x86", f"Expected x64 PE file: {path.name}"
+    for path, subsystem in (
+        (executable, "IMAGE_SUBSYSTEM_WINDOWS_GUI"),
+        (stub, "IMAGE_SUBSYSTEM_WINDOWS_CUI"),
+        (internal / "neutts/neutts.dll", None),
+    ):
+        with pefile.PE(str(path), fast_load=True) as pe:
+            assert pe.FILE_HEADER.Machine == pefile.MACHINE_TYPE["IMAGE_FILE_MACHINE_AMD64"], path
+            if subsystem:
+                assert pe.OPTIONAL_HEADER.Subsystem == pefile.SUBSYSTEM_TYPE[subsystem], path
     assert (internal / "webview/lib/Microsoft.Web.WebView2.Core.dll").is_file()
-    assert subprocess.check_output([executable, "--version"], env=env).decode().strip() == version
     launcher = temp / "CLI test/bin/sonora.exe"
     with (
         patch.object(install, "LAUNCHER", launcher),
@@ -94,7 +99,10 @@ def check_windows(app, temp, env, version):
         patch.object(sys, "frozen", True, create=True),
     ):
         assert install.install_cli()["installed"]
-        assert subprocess.check_output([launcher, "--version"], env=env).decode().strip() == version
+    for command in (executable, launcher):
+        assert subprocess.check_output([command, "--version"], env=env).decode().strip() == version
+        error = subprocess.run([command, "invalid-command"], env=env, capture_output=True, check=False)
+        assert error.returncode == 2 and not error.stdout and b"invalid-command" in error.stderr
     print("Windows x64 app and CLI launcher OK", version)
     return launcher
 
