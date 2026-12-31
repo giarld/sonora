@@ -2,23 +2,26 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Sonora is a local speech studio for macOS. Turn a script into speech, record a voice sample, and edit the result on a waveform. The desktop app and the `sonora` command share one [NeuTTS Mini 1](https://github.com/neuphonic/neutts) model and voice library.
+Sonora is a local speech studio for macOS and Windows. Turn a script into speech, clone an authorized voice and edit the result on a waveform. The desktop app and the `sonora` command share one [NeuTTS Mini 1](https://github.com/neuphonic/neutts) model and voice library.
 
-**Platform** · Apple silicon, macOS 14 or later. The interface supports English and Simplified Chinese. Windows support is in development.
+[Download for macOS (Apple silicon)](https://github.com/giarld/sonora/releases/latest/download/Sonora-macOS-arm64.dmg) · [Download for Windows (x64)](https://github.com/giarld/sonora/releases/latest/download/Sonora-Windows-x64.msi) · [Release notes and checksums](https://github.com/giarld/sonora/releases/latest)
 
 **Offline use** · A full build includes the model, 20 preset voices, the voice encoder and the Japanese dictionary. Once you have the app, you can work offline without installing Python, signing in or downloading weights.
 
 ## Use the app
 
-On macOS, open `Sonora-macOS-arm64.dmg`, drag Sonora to **Applications**, eject the disk image and open Sonora from Applications. Sonora creates a sample project on first launch.
+- **macOS 14 or later, Apple silicon** · Open the DMG, drag Sonora to **Applications**, eject the disk image and open Sonora from Applications. The app is ad hoc signed and has not been notarized by Apple.
+- **Windows x64** · Run the unsigned MSI with administrator approval, then open Sonora from Start. The desktop app requires the WebView2 Runtime.
+
+Sonora creates a sample project on first launch.
 
 **App language** · Sonora follows the system language by default. Choose **Settings → App Language** (设置 → 界面语言) to switch between English and Simplified Chinese. The change takes effect immediately and is saved for future launches. It also localizes CLI help and errors. Existing scripts, voices and speech languages stay unchanged.
 
 1. **Write or import a script.** Paste up to 2,000 characters into the studio or open a UTF-8 text or Markdown file. Preview voices in the Voice Library. The model supports Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese and Italian.
-2. **Choose a voice.** Use a preset or open Voice Cloning. Read the displayed passage into your microphone, or import a WAV, FLAC or AIFF file with an exact transcript. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
+2. **Choose a voice.** Use a preset or open Voice Cloning. Import a WAV, FLAC or AIFF file with an exact transcript. On macOS you can also record the displayed passage directly. Aim for 5–8 seconds of clear speech from one speaker. Only clone your own voice or a voice you have permission to use.
 3. **Generate and review.** Adjust speed and volume, generate a take, then drag across the waveform to audition a selection. Trim, cut, mute or apply fades. Compare takes in History and export 24 kHz, 16-bit mono WAV.
 
-Sonora stores projects, edits, voice profiles and inference caches in `~/Library/Application Support/Sonora`. Cloning keeps the encoded voice, name, transcript and language locally. Sonora does not upload recordings.
+Sonora stores projects, edits, voice profiles and inference caches in `~/Library/Application Support/Sonora` on macOS and `%LOCALAPPDATA%\Sonora` on Windows. Cloning keeps the encoded voice, name, transcript and language locally. Sonora does not upload recordings.
 
 | Shortcut | Action |
 | --- | --- |
@@ -37,7 +40,7 @@ Select **Settings → Command Line → Install CLI** to create a per-user `sonor
 | Platform | Command location | Optional PATH change |
 | --- | --- | --- |
 | macOS | `~/.local/bin/sonora` | Add the command directory in `~/.zshrc` |
-| Windows (unreleased) | `%LOCALAPPDATA%\Sonora\bin\sonora.exe` | Add the command directory to the user PATH |
+| Windows x64 | `%LOCALAPPDATA%\Sonora\bin\sonora.exe` | Add the command directory to the user PATH |
 
 You can also pass arguments directly to `Sonora.app/Contents/MacOS/Sonora` or the Windows application executable. Keep the Windows launcher and its adjacent `sonora.ini` together.
 
@@ -82,7 +85,7 @@ npm run package
 
 The build verifies `build/models/neutts-mini-1/` before compiling the UI. For each missing or damaged file, it checks the local Hugging Face cache and then downloads the pinned revision if needed. It verifies replacement files before installing them. For an offline build, set `SONORA_MODEL_SOURCE` to the root of an authorized model snapshot. The packager includes only files on the manifest, along with the application and its dependencies.
 
-The macOS build creates an ad hoc signed `dist/Sonora.app` and packages it in a compressed, read-only disk image at `dist/Sonora-macOS-arm64.dmg`. Public distribution requires a separate Developer ID signing and notarization step.
+The macOS build creates an ad hoc signed `dist/Sonora.app` and packages it in a compressed, read-only disk image at `dist/Sonora-macOS-arm64.dmg`. Developer ID signing and Apple notarization are separate steps outside this build.
 
 | Command | Purpose |
 | --- | --- |

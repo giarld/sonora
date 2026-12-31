@@ -2,20 +2,27 @@
 
 [English](README.md) · 简体中文
 
-macOS 本地语音工作室，基于 [Neuphonic NeuTTS](https://github.com/neuphonic/neutts) 的 NeuTTS Mini 1。面向 Apple 芯片 Mac，最低 macOS 14，Windows 版尚在开发。正式包内置合成权重、20 种预设音色、声纹编码器和日语词典，使用者无需安装 Python、登录账号或下载模型。
+Sonora 是一款 macOS 和 Windows 本地语音工作室，基于 [Neuphonic NeuTTS](https://github.com/neuphonic/neutts) 的 NeuTTS Mini 1。
+
+[下载 macOS 版（Apple 芯片）](https://github.com/giarld/sonora/releases/latest/download/Sonora-macOS-arm64.dmg) · [下载 Windows 版（x64）](https://github.com/giarld/sonora/releases/latest/download/Sonora-Windows-x64.msi) · [版本说明和校验文件](https://github.com/giarld/sonora/releases/latest)
+
+正式包内置合成权重、20 种预设音色、声纹编码器和日语词典，使用者无需安装 Python、登录账号或下载模型。
 
 ## 使用应用
 
+- **macOS 14 及以上，Apple 芯片** · 打开 DMG，将 Sonora 拖到「应用程序」，弹出磁盘映像，再从「应用程序」启动。应用使用本地临时签名，尚未通过 Apple 公证。
+- **Windows x64** · 运行未签名的 MSI，授予管理员权限，安装完成后从开始菜单启动。桌面界面需要 WebView2 Runtime。
+
 **界面语言** · 默认跟随系统语言。打开「设置 → 界面语言」可选择「跟随系统」「简体中文」或「English」。切换立即生效并自动保存，命令行帮助和应用提示也会随之切换。已有项目的文稿、音色和配音语言保持不变。
 
-1. 在 macOS 上打开 `Sonora-macOS-arm64.dmg`，将 Sonora 拖到「应用程序」，弹出磁盘映像，再从「应用程序」启动 Sonora。首次启动会根据界面语言创建中文或英文示例项目，并合成一段旁白。
+1. 首次启动会根据界面语言创建中文或英文示例项目，并合成一段旁白。
 2. 在「创作台」中输入文稿或导入 UTF-8 的 TXT、Markdown。打开「声音库」选择音色或试听。输入语言与录音语言相同时效果通常更好。文稿最多 2000 字符，长文会分段合成。支持中文、英语、日语、韩语、法语、德语、西班牙语、葡萄牙语和意大利语。
 3. 在「声音克隆」中新建音色，填写名称并选择录音语言。建议在安静环境下录制 5–8 秒清晰人声。请仅使用本人或已获授权的声音。
-   - **现场录音**时，点击「开始录音」，首次使用时允许麦克风权限。看到电平和计时后，完整朗读所选语言的提示文字。读完点击「停止录音」，最长 20 秒自动停止。可以回放和重录，朗读稿自动作为逐字稿。切换语言后需重新录制。
+   - **现场录音（仅 macOS）**时，点击「开始录音」，首次使用时允许麦克风权限。看到电平和计时后，完整朗读所选语言的提示文字。读完点击「停止录音」，最长 20 秒自动停止。可以回放和重录，朗读稿自动作为逐字稿。切换语言后需重新录制。
    - **导入录音**时，选择 1–20 秒的 WAV、FLAC 或 AIFF 文件，再填写对应逐字稿。
    - 确认后点击「克隆并使用」。应用只保留编码后的声纹、名称、逐字稿和语言，原始录音不会上传。若误拒麦克风授权，可在「系统设置 → 隐私与安全性 → 麦克风」中允许 Sonora 访问。
 4. 在波形上拖动或点击「选区」输入时间。播放会试听选区，裁剪保留选区，删除移除选区。也可静音、淡入、淡出、撤销和重做。单击波形取消选区，双击全选。导出格式为 24 kHz、16 位、单声道 WAV。
-5. 不同生成结果保存在「生成历史」。文稿、音频及其编辑版本、克隆声纹与设备推理缓存默认存放在 `~/Library/Application Support/Sonora`。删除项目会清除该项目的本地音轨版本，已导出的文件不受影响。
+5. 不同生成结果保存在「生成历史」。文稿、音频及其编辑版本、克隆声纹与设备推理缓存在 macOS 上默认存放在 `~/Library/Application Support/Sonora`，在 Windows 上默认存放在 `%LOCALAPPDATA%\Sonora`。删除项目会清除该项目的本地音轨版本，已导出的文件不受影响。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -34,7 +41,7 @@ macOS 本地语音工作室，基于 [Neuphonic NeuTTS](https://github.com/neuph
 | 平台 | 命令位置 | 可选的 PATH 配置 |
 | --- | --- | --- |
 | macOS | `~/.local/bin/sonora` | 在 `~/.zshrc` 中加入命令目录 |
-| Windows（尚未发布） | `%LOCALAPPDATA%\Sonora\bin\sonora.exe` | 将命令目录加入当前用户的 PATH |
+| Windows x64 | `%LOCALAPPDATA%\Sonora\bin\sonora.exe` | 将命令目录加入当前用户的 PATH |
 
 未安装命令时也可以直接给 macOS 应用包中的 `Contents/MacOS/Sonora` 或 Windows 主程序 `Sonora.exe` 传入 CLI 参数。Windows 的命令入口和同目录的 `sonora.ini` 应一起保留。
 
@@ -79,7 +86,7 @@ npm run package
 
 构建流程会在编译界面前校验 `build/models/neutts-mini-1/`。对于缺失或损坏的文件，先检查本机 Hugging Face 缓存，仍缺少时自动下载锁定版本。所有待替换文件通过校验后才会写入构建目录。离线构建可将 `SONORA_MODEL_SOURCE` 指向已获授权的完整快照根目录。打包时只收录清单指定的模型文件，应用使用者无需登录或下载权重。
 
-构建会生成使用本地临时签名的 `dist/Sonora.app`，再打包为压缩只读磁盘映像 `dist/Sonora-macOS-arm64.dmg`。面向公众分发时需另行完成 Developer ID 签名与公证。
+构建会生成使用本地临时签名的 `dist/Sonora.app`，再打包为压缩只读磁盘映像 `dist/Sonora-macOS-arm64.dmg`。当前构建流程不包含 Developer ID 签名与 Apple 公证。
 
 | 命令 | 用途 |
 | --- | --- |
